@@ -33,13 +33,13 @@ npx github:osama300/check-everything
 | ماذا تريد؟ | أضف هذا إلى الأمر |
 |---|---|
 | التقرير والصورة | `report` |
-| معرفة ماذا يرسل تطبيق واحد | `test "Visual Studio Code"` |
-| إيقاف ذلك في تطبيقك | `off "Visual Studio Code"` |
+| معرفة ماذا يرسل تطبيق واحد | <code dir="ltr">test "Visual Studio Code"</code> |
+| إيقاف ذلك في تطبيقك | <code dir="ltr">off "Visual Studio Code"</code> |
 | مراقبة كل البرامج يومًا كاملًا | `watch` |
 | فحص قصة من الأخبار | `affected` |
 | استعماله داخل وكيلك الذكي | `setup` |
 
-مثلًا: `npx github:osama300/check-everything report`
+مثلًا: <code dir="ltr">npx github:osama300/check-everything report</code>
 
 ## ما الذي يُعد خطيرًا؟
 
@@ -93,13 +93,13 @@ npx github:osama300/check-everything test "Visual Studio Code" --times 3 --off
 
 ## أوقف الجمع واحتفظ بالتطبيق
 
-يستعمل الأمر `off "<app>"` مفتاح الشركة نفسها. يعرض التغيير، ويسألك، ويحفظ نسخة من الإعدادات القديمة. يعمل مع Visual Studio Code وAntigravity IDE وHyperFrames. ولبقية البرامج يعرض `off` وحده الخطوات الرسمية ورابط صفحة كل شركة.
+يستعمل الأمر <code dir="ltr">off "&lt;app&gt;"</code> مفتاح الشركة نفسها. يعرض التغيير، ويسألك، ويحفظ نسخة من الإعدادات القديمة. يعمل مع Visual Studio Code وAntigravity IDE وHyperFrames. ولبقية البرامج يعرض `off` وحده الخطوات الرسمية ورابط صفحة كل شركة.
 
 ## داخل وكيلك الذكي
 
 يجد `setup` الوكلاء على جهازك، ويعرض ما سيغيّره، ويسألك، ثم يضيف خادم MCP ومهارة. ولإزالتهما: `setup --remove`
 
-يدعم Claude Code وClaude Desktop وCodex وAntigravity وGemini CLI وCursor وWindsurf وGitHub Copilot وVS Code وOpenCode وGrok Build. وأي وكيل آخر يدعم MCP يستطيع تشغيل `npx -y github:osama300/check-everything mcp`
+يدعم Claude Code وClaude Desktop وCodex وAntigravity وGemini CLI وCursor وWindsurf وGitHub Copilot وVS Code وOpenCode وGrok Build. وأي وكيل آخر يدعم MCP يستطيع تشغيل <code dir="ltr">npx -y github:osama300/check-everything mcp</code>
 
 ثم اسأله: «أي تطبيقاتي خطير؟» أو «اختبر ماذا يرسل VS Code»
 

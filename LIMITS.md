@@ -52,4 +52,5 @@
 - A program that refuses the certificate is listed under "Could not see inside".
 
 **Tested so far**
-- macOS: used for real, and app tests with Visual Studio Code, Antigravity, Antigravity IDE, HyperFrames, HTTP Toolkit and Google Chrome. Windows and Linux: only the reading of their output is tested, with samples. Neither has been run on a real computer yet.
+- macOS: used for real, and app tests with Visual Studio Code, Antigravity, Antigravity IDE, HyperFrames, HTTP Toolkit and Google Chrome.
+- Windows and Linux: all tests pass on GitHub's own machines, and the list of programs, permissions and traffic is read there for real. Opening and watching an app has not been tried on these two systems yet, so please report what you see.

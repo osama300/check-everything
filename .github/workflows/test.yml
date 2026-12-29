@@ -11,8 +11,8 @@ jobs:
         node: [18, 24]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
       - run: node --test tests/platform.test.mjs tests/inspect.test.mjs tests/watch.test.mjs tests/setup.test.mjs tests/report.test.mjs tests/stop.test.mjs tests/record.test.mjs tests/proxy.test.mjs tests/live.test.mjs
