@@ -80,7 +80,7 @@ test('levels: the strongest evidence counts, and an offline recording never mean
   assert.deepEqual(items[0].data.device.evidence[1].what, ['machineId', 'networkCard']);
   const summary = summarize(finish(items));
   assert.deepEqual(summary.data, [{ type: 'device', can: 1, used: 1, sent: 1 }]);
-  assert.deepEqual(summary.levels, { none: 1, can: 0, used: 0, sent: 1 });
+  assert.deepEqual(summary.levels, { none: 1, named: 0, can: 0, used: 0, sent: 1 });
 });
 test('secrets are hidden in evidence', () => {
   const out = redact('api_key="abcdef123456" https://me:pw@host/ sk-abcdefghijklmnopqrst ' + os.homedir());

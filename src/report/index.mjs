@@ -8,7 +8,7 @@ import { WORDS, message } from './words.mjs';
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
 const { version, homepage = null } = JSON.parse(read('../../package.json'));
 
-export const forSharing = result => ({ version, link: homepage, date: result.date.slice(0, 10), system: result.system, summary: summarize(result.items) });
+export const forSharing = result => ({ version, link: homepage, date: result.date.slice(0, 10), system: result.system, summary: summarize(result.items, Date.parse(result.date)) });
 
 /** Text from other programs is placed in the page as data. "<" is escaped so that it can never end the script element. */
 const embed = value => JSON.stringify(value).replace(/</g, '\\u003c').replace(/\u2028|\u2029/g, ' ');

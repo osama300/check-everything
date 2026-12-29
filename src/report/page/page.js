@@ -1,5 +1,7 @@
 const D = JSON.parse(document.getElementById('data').textContent);
 const LEVELS = ['sent', 'used', 'can'];
+const counted = data => !!data && data.level !== 'named';
+const order = level => [...LEVELS, 'named'].indexOf(level);
 const COLOR = { can: '#2f7fc4', used: '#ef7a1a', sent: '#a3123f' };
 let lang = D.lang;
 let query = '';
@@ -34,7 +36,7 @@ function tally() {
     el('span', { class: 'count' }, String(d.can)),
   ];
   const inside = d => {
-    const items = D.items.filter(i => i.data[d.type]).sort((a, b) => LEVELS.indexOf(a.data[d.type].level) - LEVELS.indexOf(b.data[d.type].level) || a.name.localeCompare(b.name));
+    const items = D.items.filter(i => counted(i.data[d.type])).sort((a, b) => order(a.data[d.type].level) - order(b.data[d.type].level) || a.name.localeCompare(b.name));
     return el('div', { class: 'inside' }, el('p', { class: 'note' }, w.data[d.type][1]),
       el('ul', { class: 'names' }, items.map(i => el('li', {}, mark(i.data[d.type].level), el('button', { type: 'button', onclick: () => show(i) }, el('bdi', {}, i.name))))));
   };
@@ -54,21 +56,23 @@ function evidence(e) {
 }
 function program(item) {
   const w = words();
-  const types = Object.keys(w.data).filter(type => item.data[type]).sort((a, b) => LEVELS.indexOf(item.data[a].level) - LEVELS.indexOf(item.data[b].level));
+  const types = Object.keys(w.data).filter(type => item.data[type]).sort((a, b) => order(item.data[a].level) - order(item.data[b].level));
+  const sure = types.filter(type => counted(item.data[type]));
   const unseen = Object.entries(item.unseen || {}).filter(([, n]) => n).map(([part, n]) => w.unseenParts[part] + (n === true ? '' : ` (${n})`));
   return el('details', { class: 'item', id: `item-${D.items.indexOf(item)}` },
     el('summary', {}, mark(item.level), el('span', { class: 'name' }, el('bdi', {}, item.name), item.version && el('small', {}, el('bdi', {}, item.version)), item.by && el('small', {}, el('bdi', {}, item.by))),
-      el('span', { class: 'tags' }, types.length ? join(types.map(t => w.data[t][0])) : '')),
+      el('span', { class: 'tags' }, join(sure.map(t => w.data[t][0])))),
     el('div', { class: 'body' },
       item.error && el('p', {}, w.failed),
       types.map(type => el('div', {}, el('h4', { class: item.data[type].level }, `${w.data[type][0]}: ${w.level[item.data[type].level]}`), item.data[type].evidence.map(evidence))),
+      types.length > 0 && askButton(item, types),
       unseen.length > 0 && el('p', { class: 'soft' }, `${w.unseen}: ${join(unseen)}`),
       item.path && el('div', {}, el('span', { class: 'soft' }, w.where), el('code', { class: 'code', dir: 'ltr' }, item.path))));
 }
 function programs() {
   const w = words();
   const q = query.trim().toLowerCase();
-  const items = D.items.filter(i => (q ? `${i.name} ${i.by || ''}`.toLowerCase().includes(q) : i.level !== 'none'));
+  const items = D.items.filter(i => (q ? `${i.name} ${i.by || ''}`.toLowerCase().includes(q) : !['none', 'named'].includes(i.level)));
   const groups = Object.keys(w.kinds).map(kind => [kind, items.filter(i => i.kind === kind)]).filter(([, group]) => group.length);
   return groups.length ? groups.flatMap(([kind, group]) => [el('h3', { class: 'kind' }, w.kinds[kind], ` (${group.length})`), ...group.map(program)]) : [el('p', { class: 'note' }, w.nothing)];
 }
@@ -79,6 +83,30 @@ function show(item) {
   details.open = true;
   details.scrollIntoView({ block: 'center' });
   details.querySelector('summary').focus();
+}
+
+/** Copies a question that an AI agent can answer with a search on the internet. Nothing is sent from here. */
+function askButton(item, types) {
+  const w = words();
+  const found = join(types.filter(t => counted(item.data[t])).map(t => `${w.data[t][0]} (${w.level[item.data[t].level]})`)) || w.level.named;
+  const status = el('span', { role: 'status', class: 'soft' });
+  return el('div', {}, el('p', { class: 'soft' }, w.askNote), el('button', { type: 'button', class: 'ask', onclick: () => copyText(w.question(item.name, item.by, found), status) }, w.ask), ' ', status);
+}
+async function copyText(text, status) {
+  try { await navigator.clipboard.writeText(text); status.textContent = words().copied; } catch { status.textContent = words().copyFail; }
+}
+
+// ---------- how to stop it ----------
+
+function stopSection({ switches, settings }) {
+  const w = words();
+  const names = list => join(list.map(n => `\u2068${n}\u2069`));
+  return el('section', { id: 'stop' }, el('h2', {}, w.stop), el('p', { class: 'note' }, w.stopNote),
+    settings.length > 0 && [el('h3', { class: 'kind' }, w.stopPermissions), el('p', { class: 'note' }, w.stopPermissionsNote),
+      settings.map(s => el('div', { class: 'settings' }, el('strong', {}, w.data[s.data][0]), el('span', { class: 'who' }, names(s.programs)), el('a', { href: s.link, title: s.place }, w.openSettings)))],
+    el('h3', { class: 'kind' }, w.stopSwitches), el('p', { class: 'note' }, switches.length ? w.stopSwitchesNote : w.noSwitches),
+    switches.map(s => el('details', { class: 'switch' }, el('summary', {}, el('strong', {}, el('bdi', {}, s.program)), el('span', { class: 'soft' }, s.stops[lang]), s.state === 'off' && el('span', { class: 'off' }, w.isOff)),
+      el('div', { class: 'body' }, el('ol', {}, s.steps[lang].map(step => el('li', {}, step))), s.keeps && el('p', { class: 'soft' }, `${w.keeps}: ${s.keeps[lang]}`), el('p', {}, el('a', { href: s.source, rel: 'noreferrer', target: '_blank' }, w.official), ' ', el('bdi', { class: 'soft' }, s.checked))))));
 }
 
 // ---------- the watch ----------
@@ -125,97 +153,77 @@ function story({ result, version, traces, check }) {
 
 // ---------- sharing ----------
 
+/** The picture for sharing: one number, and one mark for each program. Holds numbers only. */
 function drawCard(canvas) {
-  const size = 1080;
-  const margin = 72;
+  const [width, height, margin] = [1600, 900, 90];
   const w = words();
   const rtl = lang === 'ar';
+  const side = rtl ? -1 : 1;
+  const start = rtl ? width - margin : margin;
+  const main = mainNumber(lang, D.summary);
   const c = canvas.getContext('2d');
-  const start = rtl ? size - margin : margin;
   const font = (px, weight) => { c.font = `${weight} ${px}px "IBM Plex Sans Arabic", "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif`; };
-  canvas.width = canvas.height = size;
-  c.fillStyle = '#ffffff';
-  c.fillRect(0, 0, size, size);
+  const write = (text, x, y, color) => { c.fillStyle = color; c.fillText(text, x, y); };
+  Object.assign(canvas, { width, height });
+  c.fillStyle = '#edf2f6';
+  c.fillRect(0, 0, width, height);
   c.direction = rtl ? 'rtl' : 'ltr';
   c.textAlign = 'start';
-  c.fillStyle = '#0f2742';
 
-  let y = 130;
-  font(47, 700);
-  for (const sentence of headline(lang, D.summary)) {
-    let line = '';
-    for (const word of sentence.split(' ')) {
-      const next = line ? `${line} ${word}` : word;
-      if (c.measureText(next).width > size - 2 * margin) { c.fillText(line, start, y); y += 76; line = word; } else line = next;
-    }
-    c.fillText(line, start, y);
-    y += 76;
+  font(58, 700);
+  write(main.title, start, 125, '#0f2742');
+
+  font(430, 700);
+  const digits = String(main.number);
+  const numberWidth = c.measureText(digits).width;
+  write(digits, start, 520, main.used ? '#d9650b' : '#2f7fc4');
+
+  const textStart = start + side * (numberWidth + 60);
+  const room = width - margin - numberWidth - 60 - margin;
+  font(56, 700);
+  const lines = [''];
+  for (const word of main.text.split(' ')) {
+    const next = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;
+    if (c.measureText(next).width > room) lines.push(word); else lines[lines.length - 1] = next;
   }
+  const first = 385 - (lines.length * 80) / 2;
+  lines.forEach((line, i) => write(line, textStart, first + i * 80, '#0f2742'));
+  font(42, 400);
+  write(main.of, textStart, first + lines.length * 80 + 5, '#4d6379');
 
-  const rows = D.summary.data.slice().sort((a, b) => b.can - a.can).slice(0, 7);
-  const top = y - 34;
-  const rowHeight = (950 - top) / rows.length;
-  c.fillStyle = '#edf2f6';
-  c.fillRect(0, top, size, 950 - top);
-  const labelWidth = 320;
-  const room = size - 2 * margin - labelWidth - 80;
-  const gap = Math.min(30, room / Math.max(...rows.map(d => d.can)));
-  rows.forEach((d, i) => {
-    const middle = top + rowHeight * (i + .5);
-    c.fillStyle = '#0f2742';
-    font(31, 600);
-    c.fillText(w.data[d.type][0], start, middle + 11);
-    c.fillStyle = '#4d6379';
-    c.textAlign = 'end';
-    c.fillText(String(d.can), rtl ? margin : size - margin, middle + 11);
-    c.textAlign = 'start';
-    for (let n = 0; n < d.can; n++) {
-      const level = n < d.sent ? 'sent' : n < d.used ? 'used' : 'can';
-      const x = rtl ? start - labelWidth - gap * (n + .5) : start + labelWidth + gap * (n + .5);
-      const r = Math.max(2.5, gap * .36);
-      c.beginPath();
-      if (level === 'sent') c.rect(x - r, middle - r, 2 * r, 2 * r); else c.arc(x, middle, r, 0, 2 * Math.PI);
-      c.fillStyle = c.strokeStyle = COLOR[level];
-      c.lineWidth = Math.min(3, r * .6);
-      if (level === 'can') c.stroke(); else c.fill();
-    }
-  });
-  let key = start;
-  font(27, 400);
-  for (const level of ['can', 'used', 'sent'].filter(l => rows.some(d => l !== 'sent' || d.sent))) {
-    const side = rtl ? -1 : 1;
-    c.fillStyle = c.strokeStyle = COLOR[level];
-    c.lineWidth = 3;
+  const { total, sensors } = D.summary;
+  const perRow = Math.max(40, Math.ceil(total / 4));
+  const gap = (width - 2 * margin) / perRow;
+  const r = Math.min(13, gap * .36);
+  const marksTop = 625;
+  for (let n = 0; n < total; n++) {
     c.beginPath();
-    if (level === 'sent') c.rect(key + side * 10 - 9, 981, 18, 18); else c.arc(key + side * 10, 990, 9, 0, 2 * Math.PI);
-    if (level === 'can') c.stroke(); else c.fill();
-    c.fillStyle = '#4d6379';
-    c.fillText(w.level[level], key + side * 30, 999);
-    key += side * (70 + c.measureText(w.level[level]).width);
+    c.arc(start + side * gap * (n % perRow + .5), marksTop + Math.floor(n / perRow) * Math.min(gap, 40), r, 0, 2 * Math.PI);
+    c.lineWidth = 3;
+    if (n < sensors.used) { c.fillStyle = COLOR.used; c.fill(); } else { c.strokeStyle = n < Math.max(sensors.can, sensors.used) ? COLOR.can : '#b9c7d3'; c.stroke(); }
   }
-  font(30, 600);
+
   c.fillStyle = '#0f2742';
-  c.fillText('Check Everything', start, 1048);
-  font(27, 400);
-  c.fillStyle = '#4d6379';
+  c.fillRect(0, height - 110, width, 110);
+  font(38, 600);
+  write('Check Everything', start, height - 42, '#ffffff');
   c.direction = 'ltr';
   c.textAlign = rtl ? 'left' : 'right';
-  c.fillText(D.link ? D.link.replace(/^https?:\/\//, '') : 'npx check-everything', rtl ? margin : size - margin, 1048);
+  write(D.link ? D.link.replace(/^https?:\/\//, '') : 'npx check-everything', rtl ? margin : width - margin, height - 42, '#ffffff');
 }
 function shareSection() {
   const w = words();
   const text = message(lang, D.summary, D.link);
-  const canvas = el('canvas', { role: 'img', 'aria-label': headline(lang, D.summary).join(' ') });
+  const canvas = el('canvas', { role: 'img', 'aria-label': text });
   const status = el('span', { role: 'status', class: 'soft' });
   const save = () => canvas.toBlob(blob => {
     const link = el('a', { href: URL.createObjectURL(blob), download: 'check-everything.png' });
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 5000);
   });
-  const copy = async () => { try { await navigator.clipboard.writeText(text); status.textContent = w.copied; } catch { status.textContent = w.copyFail; } };
   drawCard(canvas);
   return el('section', {}, el('h2', {}, w.share), el('div', { class: 'share' }, canvas, el('div', {}, el('p', { class: 'soft' }, w.shareNote),
-    el('div', { class: 'actions' }, el('button', { type: 'button', onclick: save }, w.saveImage), el('button', { type: 'button', onclick: copy }, w.copyText), status), el('pre', {}, text))));
+    el('div', { class: 'actions' }, el('button', { type: 'button', onclick: save }, w.saveImage), el('button', { type: 'button', onclick: () => copyText(text, status) }, w.copyText), status), el('pre', {}, text))));
 }
 
 // ---------- the page ----------
@@ -232,6 +240,7 @@ function draw() {
     el('h1', {}, D.summary ? headline(lang, D.summary).map(s => el('span', {}, s)) : w.title),
     el('p', { class: 'note' }, D.items || D.watch ? w.privateNote : w.sharedNote),
     D.summary && tally(),
+    D.stop && stopSection(D.stop),
     D.watch && watchSection(D.watch),
     D.affected && el('section', {}, el('h2', {}, w.stories), D.affected.map(story)),
     D.items && el('section', {}, el('h2', {}, w.byApp), el('input', { type: 'search', dir: 'auto', placeholder: w.search, 'aria-label': w.search, oninput: e => { query = e.target.value; refresh(); } }), results),

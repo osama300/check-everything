@@ -15,6 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
-      - run: node --test tests/platform.test.mjs tests/inspect.test.mjs tests/watch.test.mjs tests/setup.test.mjs tests/report.test.mjs tests/record.test.mjs
+      - run: node --test tests/platform.test.mjs tests/inspect.test.mjs tests/watch.test.mjs tests/setup.test.mjs tests/report.test.mjs tests/stop.test.mjs tests/record.test.mjs
       # A real run on each system, so that a command that changed its output is noticed.
       - run: node tests/smoke.mjs

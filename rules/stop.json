@@ -1,0 +1,1041 @@
+[
+  {
+    "id": "claude-code-telemetry",
+    "program": "Claude Code",
+    "match": {
+      "commands": [
+        "claude"
+      ]
+    },
+    "stops": {
+      "en": "Stops usage metrics such as latency, reliability and usage patterns. They are on by default with the Claude API.",
+      "ar": "يوقف إرسال قياسات الاستخدام مثل السرعة والموثوقية وأنماط الاستخدام. وهي مفعّلة افتراضيًا مع Claude API."
+    },
+    "keeps": {
+      "en": "Error reports have their own switch. Your prompts still go to the model. Remote Control can become unavailable.",
+      "ar": "لتقارير الأخطاء مفتاح مستقل. وتبقى طلباتك تُرسل إلى النموذج. وقد تتوقف ميزة Remote Control."
+    },
+    "steps": {
+      "en": [
+        "Open ~/.claude/settings.json",
+        "In \"env\", add \"DISABLE_TELEMETRY\": \"1\"",
+        "Start Claude Code again"
+      ],
+      "ar": [
+        "افتح الملف ~/.claude/settings.json",
+        "في \"env\" أضف \"DISABLE_TELEMETRY\": \"1\"",
+        "أعد تشغيل Claude Code"
+      ]
+    },
+    "state": {
+      "env": [
+        {
+          "name": "DISABLE_TELEMETRY",
+          "off": [
+            "1"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "file": "~/.claude/settings.json",
+          "path": [
+            "env",
+            "DISABLE_TELEMETRY"
+          ],
+          "off": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "source": "https://code.claude.com/docs/en/data-usage.md",
+    "checked": "2026-12-29",
+    "quote": "Set `DISABLE_TELEMETRY=1` to opt out."
+  },
+  {
+    "id": "claude-code-error-reports",
+    "program": "Claude Code",
+    "match": {
+      "commands": [
+        "claude"
+      ]
+    },
+    "stops": {
+      "en": "Stops error messages and stack traces. They are on by default for Pro, Max and Ultra sign-ins.",
+      "ar": "يوقف إرسال رسائل الأخطاء وتفاصيلها التقنية. وهي مفعّلة افتراضيًا لحسابات Pro وMax وUltra."
+    },
+    "keeps": {
+      "en": "Usage metrics have their own switch.",
+      "ar": "لقياسات الاستخدام مفتاح مستقل."
+    },
+    "steps": {
+      "en": [
+        "Open ~/.claude/settings.json",
+        "In \"env\", add \"DISABLE_ERROR_REPORTING\": \"1\"",
+        "Start Claude Code again"
+      ],
+      "ar": [
+        "افتح الملف ~/.claude/settings.json",
+        "في \"env\" أضف \"DISABLE_ERROR_REPORTING\": \"1\"",
+        "أعد تشغيل Claude Code"
+      ]
+    },
+    "state": {
+      "env": [
+        {
+          "name": "DISABLE_ERROR_REPORTING",
+          "off": [
+            "1"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "file": "~/.claude/settings.json",
+          "path": [
+            "env",
+            "DISABLE_ERROR_REPORTING"
+          ],
+          "off": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "source": "https://code.claude.com/docs/en/data-usage.md",
+    "checked": "2026-12-29",
+    "quote": "Set `DISABLE_ERROR_REPORTING=1` to opt out."
+  },
+  {
+    "id": "claude-code-nonessential",
+    "program": "Claude Code",
+    "match": {
+      "commands": [
+        "claude"
+      ]
+    },
+    "stops": {
+      "en": "Stops all non-essential traffic at once: metrics, error reports, /feedback and surveys. It also stops automatic updates.",
+      "ar": "يوقف كل الاتصالات غير الضرورية دفعة واحدة: القياسات وتقارير الأخطاء و/feedback والاستبيانات. ويوقف أيضًا التحديث التلقائي."
+    },
+    "keeps": {
+      "en": "Your prompts still go to the model. You must update Claude Code yourself.",
+      "ar": "تبقى طلباتك تُرسل إلى النموذج. وعليك تحديث Claude Code بنفسك."
+    },
+    "steps": {
+      "en": [
+        "Open ~/.claude/settings.json",
+        "In \"env\", add \"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC\": \"1\"",
+        "Start Claude Code again"
+      ],
+      "ar": [
+        "افتح الملف ~/.claude/settings.json",
+        "في \"env\" أضف \"CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC\": \"1\"",
+        "أعد تشغيل Claude Code"
+      ]
+    },
+    "state": {
+      "env": [
+        {
+          "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC",
+          "off": [
+            "1",
+            "true"
+          ]
+        }
+      ],
+      "json": [
+        {
+          "file": "~/.claude/settings.json",
+          "path": [
+            "env",
+            "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC"
+          ],
+          "off": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    },
+    "source": "https://code.claude.com/docs/en/data-usage.md",
+    "checked": "2026-12-29",
+    "quote": "disable all non-essential traffic at once by setting `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC`"
+  },
+  {
+    "id": "claude-training",
+    "program": "Claude (claude.ai, Claude Desktop, Claude Code)",
+    "match": {
+      "names": [
+        "Claude"
+      ],
+      "bundles": [
+        "com.anthropic.claudefordesktop"
+      ],
+      "commands": [
+        "claude"
+      ]
+    },
+    "stops": {
+      "en": "Stops the use of your new chats and coding sessions to train future Claude models, if this setting is on for your account.",
+      "ar": "يوقف استخدام محادثاتك وجلسات البرمجة الجديدة في تدريب نماذج Claude القادمة، إذا كان هذا الإعداد مفعّلًا في حسابك."
+    },
+    "keeps": {
+      "en": "Training that has already started is not undone. Conversations flagged by safety systems may still be used for safety work.",
+      "ar": "لا يُلغى التدريب الذي بدأ من قبل. وقد تُستخدم المحادثات التي ترصدها أنظمة السلامة في أعمال السلامة."
+    },
+    "steps": {
+      "en": [
+        "Select your name, then Settings",
+        "Open the privacy settings",
+        "Under Help Improve our AI models, turn the button off"
+      ],
+      "ar": [
+        "اختر اسمك ثم Settings",
+        "افتح إعدادات الخصوصية",
+        "تحت Help Improve our AI models أوقف الزر"
+      ]
+    },
+    "source": "https://privacy.claude.com/en/articles/12109829-how-do-i-change-my-model-improvement-privacy-settings",
+    "checked": "2026-12-29",
+    "quote": "Under Help Improve our AI models, click the button to toggle it off/on"
+  },
+  {
+    "id": "chatgpt-training",
+    "program": "ChatGPT and Codex",
+    "match": {
+      "names": [
+        "ChatGPT",
+        "Codex"
+      ],
+      "bundles": [
+        "com.openai.codex",
+        "com.openai.chat"
+      ],
+      "commands": [
+        "codex"
+      ]
+    },
+    "stops": {
+      "en": "Stops the use of your ChatGPT and Codex conversations to train models. It is on by default on personal Free, Plus and Pro accounts.",
+      "ar": "يوقف استخدام محادثاتك في ChatGPT وCodex لتدريب النماذج. وهو مفعّل افتراضيًا في الحسابات الشخصية Free وPlus وPro."
+    },
+    "keeps": {
+      "en": "Your chats stay saved in your account.",
+      "ar": "تبقى محادثاتك محفوظة في حسابك."
+    },
+    "steps": {
+      "en": [
+        "Open ChatGPT and select your profile icon, then Settings",
+        "Select Data controls",
+        "Turn off Improve the model for everyone"
+      ],
+      "ar": [
+        "افتح ChatGPT واختر أيقونة حسابك ثم Settings",
+        "اختر Data controls",
+        "أوقف Improve the model for everyone"
+      ]
+    },
+    "source": "https://help.openai.com/en/articles/7730893-data-controls-in-chatgpt",
+    "checked": "2026-12-29",
+    "quote": "data sharing is enabled by default"
+  },
+  {
+    "id": "codex-analytics",
+    "program": "Codex CLI",
+    "match": {
+      "names": [
+        "Codex",
+        "ChatGPT"
+      ],
+      "bundles": [
+        "com.openai.codex"
+      ],
+      "commands": [
+        "codex"
+      ]
+    },
+    "stops": {
+      "en": "Stops the anonymous usage and health data that Codex sends to OpenAI by default.",
+      "ar": "يوقف بيانات الاستخدام والأداء المجهولة التي يرسلها Codex إلى OpenAI افتراضيًا."
+    },
+    "keeps": {
+      "en": "A custom metrics exporter that you set yourself stays active. Your prompts still go to the model.",
+      "ar": "يبقى أي مُصدِّر قياسات أعددته بنفسك يعمل. وتبقى طلباتك تُرسل إلى النموذج."
+    },
+    "steps": {
+      "en": [
+        "Open ~/.codex/config.toml",
+        "Add a section [analytics]",
+        "Under it, write enabled = false"
+      ],
+      "ar": [
+        "افتح الملف ~/.codex/config.toml",
+        "أضف القسم [analytics]",
+        "اكتب تحته enabled = false"
+      ]
+    },
+    "source": "https://learn.chatgpt.com/docs/config-file/config-advanced",
+    "checked": "2026-12-29",
+    "quote": "To disable analytics and the built-in statsig metrics exporter, set the analytics flag"
+  },
+  {
+    "id": "gemini-training",
+    "program": "Gemini app",
+    "match": {
+      "names": [
+        "Gemini"
+      ],
+      "bundles": [
+        "com.google.GeminiMacOS"
+      ]
+    },
+    "stops": {
+      "en": "Stops Google from using your chat text and attachments to train generative AI models. It is on by default if you are over 18.",
+      "ar": "يوقف استخدام Google لنصوص محادثاتك ومرفقاتها في تدريب نماذج الذكاء الاصطناعي. وهو مفعّل افتراضيًا لمن تجاوز 18 عامًا."
+    },
+    "keeps": {
+      "en": "Google still uses chats to reply to you and to protect its services.",
+      "ar": "تظل Google تستخدم المحادثات للرد عليك ولحماية خدماتها."
+    },
+    "steps": {
+      "en": [
+        "Open gemini.google.com",
+        "Click Settings, then Gemini History",
+        "Clear the box next to Chat content including text & uploads",
+        "Confirm with Turn off"
+      ],
+      "ar": [
+        "افتح gemini.google.com",
+        "اضغط Settings ثم Gemini History",
+        "أزل العلامة بجانب Chat content including text & uploads",
+        "أكّد بالضغط على Turn off"
+      ]
+    },
+    "source": "https://support.google.com/gemini/answer/13278892?hl=en",
+    "checked": "2026-12-29",
+    "quote": "is on by default if you are over 18"
+  },
+  {
+    "id": "gemini-history",
+    "program": "Gemini app",
+    "match": {
+      "names": [
+        "Gemini"
+      ],
+      "bundles": [
+        "com.google.GeminiMacOS"
+      ]
+    },
+    "stops": {
+      "en": "Stops saving new chats to your Gemini history. It is on by default for people 18 or over.",
+      "ar": "يوقف حفظ المحادثات الجديدة في سجل Gemini. وهو مفعّل افتراضيًا لمن بلغ 18 عامًا أو أكثر."
+    },
+    "keeps": {
+      "en": "Conversations are still kept with your account for around two months.",
+      "ar": "تبقى المحادثات محفوظة مع حسابك نحو شهرين."
+    },
+    "steps": {
+      "en": [
+        "Open gemini.google.com",
+        "Click Gemini History",
+        "Near the top, click On, then Turn off or Turn off and delete history"
+      ],
+      "ar": [
+        "افتح gemini.google.com",
+        "اضغط Gemini History",
+        "في الأعلى اضغط On ثم Turn off أو Turn off and delete history"
+      ]
+    },
+    "source": "https://support.google.com/gemini/answer/13278892?hl=en",
+    "checked": "2026-12-29",
+    "quote": "If you’re 18 or over, History is on by default."
+  },
+  {
+    "id": "gemini-cli-usage",
+    "program": "Gemini CLI",
+    "match": {
+      "commands": [
+        "gemini"
+      ]
+    },
+    "stops": {
+      "en": "Stops the anonymized usage statistics that Gemini CLI collects by default.",
+      "ar": "يوقف إحصاءات الاستخدام المجهولة التي يجمعها Gemini CLI افتراضيًا."
+    },
+    "steps": {
+      "en": [
+        "Open ~/.gemini/settings.json",
+        "Under \"privacy\", set \"usageStatisticsEnabled\": false",
+        "Start Gemini CLI again"
+      ],
+      "ar": [
+        "افتح الملف ~/.gemini/settings.json",
+        "تحت \"privacy\" اجعل \"usageStatisticsEnabled\": false",
+        "أعد تشغيل Gemini CLI"
+      ]
+    },
+    "state": {
+      "json": [
+        {
+          "file": "~/.gemini/settings.json",
+          "path": [
+            "privacy",
+            "usageStatisticsEnabled"
+          ],
+          "off": [
+            false
+          ]
+        }
+      ]
+    },
+    "source": "https://raw.githubusercontent.com/google-gemini/gemini-cli/main/docs/reference/configuration.md",
+    "checked": "2026-12-29",
+    "quote": "You can opt out of usage statistics collection at any time"
+  },
+  {
+    "id": "antigravity-telemetry",
+    "program": "Antigravity",
+    "match": {
+      "names": [
+        "Antigravity",
+        "Antigravity IDE"
+      ],
+      "bundles": [
+        "com.google.antigravity",
+        "com.google.antigravity-ide"
+      ],
+      "commands": [
+        "agy"
+      ]
+    },
+    "stops": {
+      "en": "Stops Antigravity from collecting your interactions to improve Antigravity and its models.",
+      "ar": "يوقف جمع Antigravity لتفاعلاتك بهدف تحسين Antigravity ونماذجه."
+    },
+    "keeps": {
+      "en": "Some third-party models need this setting on and keep data for 30 days.",
+      "ar": "تتطلب بعض نماذج الجهات الأخرى تفعيل هذا الإعداد وتحتفظ بالبيانات 30 يومًا."
+    },
+    "steps": {
+      "en": [
+        "In Antigravity, open Settings (Cmd/Ctrl + ,)",
+        "Go to Account",
+        "Turn off Enable Telemetry",
+        "In the CLI, run /config and turn off Enable Telemetry"
+      ],
+      "ar": [
+        "في Antigravity افتح Settings ‏(Cmd/Ctrl + ,)",
+        "انتقل إلى Account",
+        "أوقف Enable Telemetry",
+        "في سطر الأوامر شغّل /config وأوقف Enable Telemetry"
+      ]
+    },
+    "source": "https://antigravity.google/docs/settings/",
+    "checked": "2026-12-29",
+    "quote": "The Enable Telemetry setting is located in the Settings panel"
+  },
+  {
+    "id": "cursor-privacy-mode",
+    "program": "Cursor (now Grok Build)",
+    "match": {
+      "names": [
+        "Cursor",
+        "Grok Build"
+      ],
+      "bundles": [
+        "com.todesktop.230313mzl4w4u92"
+      ],
+      "commands": [
+        "cursor-agent"
+      ]
+    },
+    "stops": {
+      "en": "Privacy Mode stops the use of your code to train models. It is already on by default for Teams and Enterprise.",
+      "ar": "يمنع Privacy Mode استخدام شفرتك في تدريب النماذج. وهو مفعّل افتراضيًا في خطتي Teams وEnterprise."
+    },
+    "keeps": {
+      "en": "Prompts and code context still go to the AI providers to get answers.",
+      "ar": "تبقى طلباتك وسياق الشفرة تُرسل إلى مزودي الذكاء الاصطناعي للحصول على الردود."
+    },
+    "steps": {
+      "en": [
+        "Open the app settings with Cmd+Shift+J or Ctrl+Shift+J",
+        "Click General in the sidebar",
+        "Turn Privacy Mode on"
+      ],
+      "ar": [
+        "افتح إعدادات التطبيق بالضغط على Cmd+Shift+J أو Ctrl+Shift+J",
+        "اضغط General في الشريط الجانبي",
+        "فعّل Privacy Mode"
+      ]
+    },
+    "source": "https://docs.grok.com/build/agents-window/help/security-and-privacy/privacy",
+    "checked": "2026-12-29",
+    "quote": "With Privacy Mode enabled, your code is never used for training."
+  },
+  {
+    "id": "copilot-training",
+    "program": "GitHub Copilot (CLI and VS Code)",
+    "match": {
+      "names": [
+        "GitHub Copilot"
+      ],
+      "commands": [
+        "copilot"
+      ]
+    },
+    "stops": {
+      "en": "Stops GitHub from using your inputs, outputs and code snippets to train AI models. This applies to Free, Pro, Pro+ and Max plans.",
+      "ar": "يوقف استخدام GitHub لمدخلاتك ومخرجاتك ومقاطع شفرتك في تدريب النماذج. وينطبق على خطط Free وPro وPro+ وMax."
+    },
+    "steps": {
+      "en": [
+        "On GitHub, click your profile picture, then Copilot settings",
+        "Find Allow GitHub to use my data for AI model training",
+        "Select Disabled"
+      ],
+      "ar": [
+        "في GitHub اضغط صورة حسابك ثم Copilot settings",
+        "ابحث عن Allow GitHub to use my data for AI model training",
+        "اختر Disabled"
+      ]
+    },
+    "source": "https://docs.github.com/en/copilot/how-tos/manage-your-account/manage-policies",
+    "checked": "2026-12-29",
+    "quote": "use my data for AI model training\" dropdown menu and click Disabled"
+  },
+  {
+    "id": "copilot-cli-telemetry",
+    "program": "GitHub Copilot CLI",
+    "match": {
+      "commands": [
+        "copilot"
+      ]
+    },
+    "stops": {
+      "en": "Stops telemetry sent by the CLI for that run only.",
+      "ar": "يوقف بيانات الاستخدام التي ترسلها أداة سطر الأوامر في ذلك التشغيل فقط."
+    },
+    "keeps": {
+      "en": "Server-side telemetry is not affected.",
+      "ar": "لا يتأثر جمع البيانات على خوادم GitHub."
+    },
+    "steps": {
+      "en": [
+        "Start the CLI with: copilot --disable-client-telemetry",
+        "Use the option each time you start it"
+      ],
+      "ar": [
+        "شغّل الأداة بالأمر: copilot --disable-client-telemetry",
+        "استخدم الخيار في كل مرة تشغّلها"
+      ]
+    },
+    "source": "https://docs.github.com/en/copilot/reference/copilot-cli-reference/cli-command-reference",
+    "checked": "2026-12-29",
+    "quote": "Disable telemetry sent by the CLI. Does not affect server-side telemetry."
+  },
+  {
+    "id": "devin-training",
+    "program": "Devin (formerly Windsurf)",
+    "match": {
+      "names": [
+        "Devin",
+        "Windsurf"
+      ],
+      "commands": [
+        "devin"
+      ]
+    },
+    "stops": {
+      "en": "Stops the use of your data for model training, which is on by default. Only paid plans can turn it off.",
+      "ar": "يوقف استخدام بياناتك في تدريب النماذج، وهو مفعّل افتراضيًا. ولا يمكن إيقافه إلا في الخطط المدفوعة."
+    },
+    "keeps": {
+      "en": "On the Teams plan, only an administrator can turn it off.",
+      "ar": "في خطة Teams لا يستطيع إيقافه إلا المسؤول."
+    },
+    "steps": {
+      "en": [
+        "In Devin, open Settings > General",
+        "Find Data controls & privacy",
+        "Turn off Allow training"
+      ],
+      "ar": [
+        "في Devin افتح Settings > General",
+        "ابحث عن Data controls & privacy",
+        "أوقف Allow training"
+      ]
+    },
+    "source": "https://docs.devin.ai/admin/security",
+    "checked": "2026-12-29",
+    "quote": "turning off Allow training under Data controls & privacy in Settings > General"
+  },
+  {
+    "id": "vscode-telemetry",
+    "program": "Visual Studio Code",
+    "match": {
+      "names": [
+        "Visual Studio Code",
+        "Microsoft Visual Studio Code"
+      ],
+      "bundles": [
+        "com.microsoft.VSCode"
+      ],
+      "commands": [
+        "code"
+      ]
+    },
+    "stops": {
+      "en": "Stops crash reports, error telemetry and usage data from VS Code.",
+      "ar": "يوقف تقارير الأعطال وبيانات الأخطاء وبيانات الاستخدام من VS Code."
+    },
+    "keeps": {
+      "en": "Extensions may collect their own data. Updates and other online services still connect.",
+      "ar": "قد تجمع الإضافات بياناتها الخاصة. وتبقى التحديثات والخدمات الأخرى عبر الإنترنت متصلة."
+    },
+    "steps": {
+      "en": [
+        "Open File > Preferences > Settings",
+        "Search for telemetry.telemetryLevel",
+        "Set it to off"
+      ],
+      "ar": [
+        "افتح File > Preferences > Settings",
+        "ابحث عن telemetry.telemetryLevel",
+        "اجعل قيمته off"
+      ]
+    },
+    "state": {
+      "json": [
+        {
+          "file": "~/Library/Application Support/Code/User/settings.json",
+          "path": [
+            "telemetry.telemetryLevel"
+          ],
+          "off": [
+            "off"
+          ]
+        },
+        {
+          "file": "%APPDATA%/Code/User/settings.json",
+          "path": [
+            "telemetry.telemetryLevel"
+          ],
+          "off": [
+            "off"
+          ]
+        },
+        {
+          "file": "~/.config/Code/User/settings.json",
+          "path": [
+            "telemetry.telemetryLevel"
+          ],
+          "off": [
+            "off"
+          ]
+        }
+      ]
+    },
+    "source": "https://code.visualstudio.com/docs/configure/telemetry",
+    "checked": "2026-12-29",
+    "quote": "This will silence all telemetry events from VS Code going forward."
+  },
+  {
+    "id": "chrome-usage-stats",
+    "program": "Google Chrome",
+    "match": {
+      "names": [
+        "Google Chrome"
+      ],
+      "bundles": [
+        "com.google.Chrome"
+      ]
+    },
+    "stops": {
+      "en": "Stops usage statistics and crash reports, which Chrome sends by default.",
+      "ar": "يوقف إحصاءات الاستخدام وتقارير الأعطال التي يرسلها Chrome افتراضيًا."
+    },
+    "steps": {
+      "en": [
+        "Open Chrome, then More > Settings > You and Google",
+        "Select Google services",
+        "Turn off Help improve Chrome's features and performance"
+      ],
+      "ar": [
+        "افتح Chrome ثم More > Settings > You and Google",
+        "اختر Google services",
+        "أوقف Help improve Chrome's features and performance"
+      ]
+    },
+    "source": "https://support.google.com/chrome/answer/14746339?hl=en",
+    "checked": "2026-12-29",
+    "quote": "Chrome sends usage statistics and crash reports by default."
+  },
+  {
+    "id": "edge-shopping",
+    "program": "Microsoft Edge",
+    "match": {
+      "names": [
+        "Microsoft Edge"
+      ],
+      "bundles": [
+        "com.microsoft.edgemac"
+      ]
+    },
+    "stops": {
+      "en": "Turns off the shopping feature, which is on by default and sends addresses of shopping pages and product details to Microsoft.",
+      "ar": "يوقف ميزة التسوق، وهي مفعّلة افتراضيًا وترسل عناوين صفحات التسوق وتفاصيل المنتجات إلى Microsoft."
+    },
+    "keeps": {
+      "en": "Edge always sends required diagnostic data.",
+      "ar": "يرسل Edge دائمًا بيانات التشخيص المطلوبة."
+    },
+    "steps": {
+      "en": [
+        "Open Settings and more > Settings > Privacy, search, and services",
+        "Select Search and connected experiences",
+        "Turn off Save time and money with Shopping in Microsoft Edge"
+      ],
+      "ar": [
+        "افتح Settings and more > Settings > Privacy, search, and services",
+        "اختر Search and connected experiences",
+        "أوقف Save time and money with Shopping in Microsoft Edge"
+      ]
+    },
+    "source": "https://learn.microsoft.com/en-us/legal/microsoft-edge/privacy",
+    "checked": "2026-12-29",
+    "quote": "The shopping service is turned on by default for all users."
+  },
+  {
+    "id": "edge-find-on-page",
+    "program": "Microsoft Edge",
+    "match": {
+      "names": [
+        "Microsoft Edge"
+      ],
+      "bundles": [
+        "com.microsoft.edgemac"
+      ]
+    },
+    "stops": {
+      "en": "Stops Edge from sending the page text and your search words to Microsoft when you use Find on page. It is on by default.",
+      "ar": "يمنع Edge من إرسال نص الصفحة وكلمات بحثك إلى Microsoft عند استخدام Find on page. وهو مفعّل افتراضيًا."
+    },
+    "keeps": {
+      "en": "Edge always sends required diagnostic data.",
+      "ar": "يرسل Edge دائمًا بيانات التشخيص المطلوبة."
+    },
+    "steps": {
+      "en": [
+        "Open Settings and more > Settings > Privacy, search, and services",
+        "Scroll down to Services",
+        "Turn off Include related matches in Find on page"
+      ],
+      "ar": [
+        "افتح Settings and more > Settings > Privacy, search, and services",
+        "انزل إلى قسم Services",
+        "أوقف Include related matches in Find on page"
+      ]
+    },
+    "source": "https://learn.microsoft.com/en-us/legal/microsoft-edge/privacy",
+    "checked": "2026-12-29",
+    "quote": "turn off the Include related matches in Find on page toggle"
+  },
+  {
+    "id": "jetbrains-error-reports",
+    "program": "JetBrains IDEs (IntelliJ IDEA)",
+    "match": {
+      "names": [
+        "IntelliJ IDEA"
+      ],
+      "bundles": [
+        "com.jetbrains.intellij"
+      ],
+      "commands": [
+        "idea"
+      ]
+    },
+    "stops": {
+      "en": "Stops automatic reports about internal IDE errors, which are on by default. Other data sharing is off by default in release versions.",
+      "ar": "يوقف التقارير التلقائية عن أخطاء البرنامج الداخلية، وهي مفعّلة افتراضيًا. أما مشاركة البيانات الأخرى فمتوقفة افتراضيًا في الإصدارات النهائية."
+    },
+    "keeps": {
+      "en": "Third-party plugins may collect their own data.",
+      "ar": "قد تجمع إضافات الجهات الأخرى بياناتها الخاصة."
+    },
+    "steps": {
+      "en": [
+        "Open Settings > Appearance & Behavior > System Settings > Data Sharing",
+        "Clear Send error reports to JetBrains automatically",
+        "In EAP or preview builds, also clear the usage statistics boxes"
+      ],
+      "ar": [
+        "افتح Settings > Appearance & Behavior > System Settings > Data Sharing",
+        "أزل العلامة عن Send error reports to JetBrains automatically",
+        "في إصدارات EAP أو Preview أزل أيضًا علامات إحصاءات الاستخدام"
+      ]
+    },
+    "source": "https://www.jetbrains.com/help/idea/settings-usage-statistics.html",
+    "checked": "2026-12-29",
+    "quote": "data sharing options are disabled in all release versions, except for automatic error reporting"
+  },
+  {
+    "id": "docker-usage-stats",
+    "program": "Docker Desktop",
+    "match": {
+      "names": [
+        "Docker",
+        "Docker Desktop"
+      ],
+      "bundles": [
+        "com.docker.docker"
+      ],
+      "commands": [
+        "docker"
+      ]
+    },
+    "stops": {
+      "en": "Stops diagnostics, crash reports and usage data from Docker Desktop, which are on by default.",
+      "ar": "يوقف بيانات التشخيص وتقارير الأعطال وبيانات الاستخدام من Docker Desktop، وهي مفعّلة افتراضيًا."
+    },
+    "keeps": {
+      "en": "Docker Hub and other Docker services still record activity such as sign-ins, pulls and builds.",
+      "ar": "تبقى خدمات Docker Hub وغيرها تسجل نشاطًا مثل تسجيل الدخول والسحب والبناء."
+    },
+    "steps": {
+      "en": [
+        "Open Docker Desktop, then Settings",
+        "Select General",
+        "Clear Send usage statistics and apply the change"
+      ],
+      "ar": [
+        "افتح Docker Desktop ثم Settings",
+        "اختر General",
+        "أزل العلامة عن Send usage statistics وطبّق التغيير"
+      ]
+    },
+    "source": "https://docs.docker.com/desktop/settings-and-maintenance/settings/",
+    "checked": "2026-12-29",
+    "quote": "Send diagnostics, crash reports, and usage data to Docker"
+  },
+  {
+    "id": "homebrew-analytics",
+    "program": "Homebrew",
+    "match": {
+      "tools": [
+        "brew"
+      ]
+    },
+    "stops": {
+      "en": "Stops Homebrew's anonymous usage analytics. Homebrew shows a notice before it starts sending them.",
+      "ar": "يوقف إحصاءات الاستخدام المجهولة في Homebrew. ويعرض Homebrew تنبيهًا قبل أن يبدأ إرسالها."
+    },
+    "steps": {
+      "en": [
+        "Open the terminal",
+        "Run: brew analytics off"
+      ],
+      "ar": [
+        "افتح الطرفية",
+        "شغّل الأمر: brew analytics off"
+      ]
+    },
+    "state": {
+      "env": [
+        {
+          "name": "HOMEBREW_NO_ANALYTICS",
+          "off": [
+            "1"
+          ]
+        }
+      ]
+    },
+    "source": "https://docs.brew.sh/Analytics",
+    "checked": "2026-12-29",
+    "quote": "Disable analytics persistently with:"
+  },
+  {
+    "id": "dotnet-telemetry",
+    "program": ".NET SDK (dotnet CLI)",
+    "match": {
+      "tools": [
+        "dotnet"
+      ]
+    },
+    "stops": {
+      "en": "Stops usage data from the .NET SDK, which is on by default in Microsoft's builds.",
+      "ar": "يوقف بيانات الاستخدام من ‎.NET SDK، وهي مفعّلة افتراضيًا في إصدارات Microsoft."
+    },
+    "steps": {
+      "en": [
+        "Set the environment variable DOTNET_CLI_TELEMETRY_OPTOUT to 1",
+        "Open a new terminal"
+      ],
+      "ar": [
+        "اجعل قيمة متغير البيئة DOTNET_CLI_TELEMETRY_OPTOUT تساوي 1",
+        "افتح نافذة طرفية جديدة"
+      ]
+    },
+    "state": {
+      "env": [
+        {
+          "name": "DOTNET_CLI_TELEMETRY_OPTOUT",
+          "off": [
+            "1",
+            "true"
+          ]
+        }
+      ]
+    },
+    "source": "https://learn.microsoft.com/en-us/dotnet/core/tools/telemetry",
+    "checked": "2026-12-29",
+    "quote": "The .NET SDK telemetry feature is enabled by default"
+  },
+  {
+    "id": "zoom-optional-diagnostics",
+    "program": "Zoom",
+    "match": {
+      "names": [
+        "zoom.us",
+        "Zoom Workplace"
+      ],
+      "bundles": [
+        "us.zoom.xos"
+      ]
+    },
+    "stops": {
+      "en": "Stops optional diagnostic data for your account. Whether it is on by default depends on your region and account type.",
+      "ar": "يوقف بيانات التشخيص الاختيارية لحسابك. ويعتمد تفعيلها افتراضيًا على منطقتك ونوع حسابك."
+    },
+    "keeps": {
+      "en": "Required diagnostic data is still collected and cannot be turned off.",
+      "ar": "تبقى بيانات التشخيص المطلوبة تُجمع ولا يمكن إيقافها."
+    },
+    "steps": {
+      "en": [
+        "Sign in to the Zoom web portal and open Profile",
+        "Click Data and Privacy, then Data settings",
+        "Under Diagnostic Data Preferences, turn off Optional Diagnostic Data"
+      ],
+      "ar": [
+        "سجّل الدخول إلى موقع Zoom وافتح Profile",
+        "اضغط Data and Privacy ثم Data settings",
+        "تحت Diagnostic Data Preferences أوقف Optional Diagnostic Data"
+      ]
+    },
+    "source": "https://support.zoom.com/hc/en/article?id=zm_kb&sysparm_article=KB0057736",
+    "checked": "2026-12-29",
+    "quote": "click the Optional Diagnostic Data toggle to enable or disable it"
+  },
+  {
+    "id": "slack-global-models",
+    "program": "Slack",
+    "match": {
+      "names": [
+        "Slack"
+      ],
+      "bundles": [
+        "com.tinyspeck.slackmacgap"
+      ]
+    },
+    "stops": {
+      "en": "Stops the use of your workspace's data to train Slack's global models. Only a workspace owner can ask for this.",
+      "ar": "يوقف استخدام بيانات مساحة عملك في تدريب نماذج Slack العامة. ولا يستطيع طلب ذلك إلا مالك مساحة العمل."
+    },
+    "keeps": {
+      "en": "The data is still used to improve your own workspace.",
+      "ar": "تبقى البيانات تُستخدم لتحسين مساحة عملك نفسها."
+    },
+    "steps": {
+      "en": [
+        "Ask your Org Owner, Workspace Owner or Primary Owner to write to feedback@slack.com",
+        "Include the workspace URL",
+        "Use the subject: Slack Global model opt-out request."
+      ],
+      "ar": [
+        "اطلب من مالك المؤسسة أو مساحة العمل أن يكتب إلى feedback@slack.com",
+        "اذكر رابط مساحة العمل",
+        "اجعل عنوان الرسالة: Slack Global model opt-out request."
+      ]
+    },
+    "source": "https://slack.com/trust/data-management/privacy-principles",
+    "checked": "2026-12-29",
+    "quote": "Contact us to opt out."
+  },
+  {
+    "id": "spotify-tailored-ads",
+    "program": "Spotify",
+    "match": {
+      "names": [
+        "Spotify"
+      ],
+      "bundles": [
+        "com.spotify.client"
+      ]
+    },
+    "stops": {
+      "en": "Stops ads tailored with third-party data on the free service. It does not stop general usage data.",
+      "ar": "يوقف الإعلانات المخصصة اعتمادًا على بيانات جهات أخرى في الخدمة المجانية. ولا يوقف بيانات الاستخدام العامة."
+    },
+    "keeps": {
+      "en": "Spotify still processes the personal data it needs to run the service. You still see ads.",
+      "ar": "تبقى Spotify تعالج البيانات الشخصية اللازمة لتقديم الخدمة. وستظل ترى الإعلانات."
+    },
+    "steps": {
+      "en": [
+        "Sign in to your account page on spotify.com",
+        "Open Account Privacy",
+        "Turn off the use of your data for tailored ads"
+      ],
+      "ar": [
+        "سجّل الدخول إلى صفحة حسابك في spotify.com",
+        "افتح Account Privacy",
+        "أوقف استخدام بياناتك للإعلانات المخصصة"
+      ]
+    },
+    "source": "https://support.spotify.com/us/article/data-rights-and-privacy-settings/",
+    "checked": "2026-12-29",
+    "quote": "Opting out prevents Spotify from tailoring your ad experience based on third party data."
+  },
+  {
+    "id": "office-connected-experiences",
+    "program": "Microsoft Office (Microsoft 365)",
+    "match": {
+      "names": [
+        "Microsoft Word",
+        "Microsoft Excel",
+        "Microsoft PowerPoint"
+      ],
+      "bundles": [
+        "com.microsoft.Word",
+        "com.microsoft.Excel",
+        "com.microsoft.Powerpoint"
+      ]
+    },
+    "stops": {
+      "en": "Stops online features that send your content to Microsoft, such as Translator and PowerPoint Designer. These features stop working.",
+      "ar": "يوقف الميزات التي ترسل محتواك إلى Microsoft عبر الإنترنت، مثل Translator وPowerPoint Designer. وستتوقف هذه الميزات عن العمل."
+    },
+    "keeps": {
+      "en": "Required diagnostic data and essential services such as licensing still connect.",
+      "ar": "تبقى بيانات التشخيص المطلوبة والخدمات الأساسية مثل الترخيص متصلة."
+    },
+    "steps": {
+      "en": [
+        "Windows: open File > Account > Manage Settings",
+        "Mac: open the app menu > Preferences > Privacy",
+        "Turn off the experiences that analyze your content"
+      ],
+      "ar": [
+        "في Windows افتح File > Account > Manage Settings",
+        "في Mac افتح قائمة التطبيق ثم Preferences > Privacy",
+        "أوقف الميزات التي تحلل محتواك"
+      ]
+    },
+    "source": "https://support.microsoft.com/en-us/privacy/connected-experiences-in-microsoft-365",
+    "checked": "2026-12-29",
+    "quote": "There you can disable or enable, either category (or both)."
+  }
+]

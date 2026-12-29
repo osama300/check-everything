@@ -10,6 +10,7 @@ const HELP = `Check Everything: see what your apps and AI agents collect about y
   check-everything                 what can they reach, and what did they use?
   check-everything watch [24h]     what do they do over 24 hours? Runs in the background
   check-everything watch status | report | stop
+  check-everything off             how to turn off data collection in your programs
   check-everything affected        look for traces of stories in the news
   check-everything record -- <command>
                                    run one terminal program and see which of your
@@ -55,7 +56,7 @@ const commands = {
     if (process.stderr.isTTY) process.stderr.write('\r\x1b[K');
     if (options.json) { say(JSON.stringify(result)); return; }
     const saved = saveReport(result, lang);
-    say('', saved.text.split('\n').slice(0, -3).join('\n'), '', `${words.saved}: ${tidy(saved.report)}`, '', `${words.next}:`, `  check-everything watch      ${words.nextWatch}`, `  check-everything affected   ${words.nextAffected}`, '');
+    say('', saved.text.split('\n').slice(0, -3).join('\n'), '', `${words.saved}: ${tidy(saved.report)}`, '', `${words.next}:`, `  check-everything watch      ${words.nextWatch}`, `  check-everything off        ${words.nextOff}`, `  check-everything affected   ${words.nextAffected}`, '');
     open(saved.report);
   },
 
@@ -74,6 +75,17 @@ const commands = {
       say(`${words.saved}: ${tidy(saved.report)}`);
       open(saved.report);
     } else say(words.watchStarted(clock(watch.startWatch(action, lang).until)), words.watchHow, '', '  check-everything watch status | report | stop');
+  },
+
+  async off() {
+    const { findSwitches } = await import('./stop/index.mjs');
+    const { platform } = await import('./platform/index.mjs');
+    const { findAgents } = await import('./inspect/agents.mjs');
+    const found = findSwitches([...platform.apps().map(a => ({ ...a, kind: 'app' })), ...(await findAgents()).map(a => ({ ...a, kind: 'agent' }))], platform.name);
+    if (options.json) { say(JSON.stringify(found)); return; }
+    const w = WORDS[lang];
+    say('', found.length ? w.stopNote : w.noSwitches);
+    for (const s of found) say('', `${s.program}${s.state === 'off' ? ` (${w.isOff})` : ''}`, `  ${s.stops[lang]}`, ...s.steps[lang].map((step, i) => `  ${i + 1}. ${step}`), ...(s.keeps ? [`  ${w.keeps}: ${s.keeps[lang]}`] : []), `  ${s.source}`);
   },
 
   async affected() {

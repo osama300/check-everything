@@ -5,6 +5,7 @@ import { tidy } from '../lib/system.mjs';
 import { DATA_TYPES, LEVELS, highest, rank } from '../lib/data-types.mjs';
 import { findAgents } from './agents.mjs';
 import { findServers } from './servers.mjs';
+import { findSwitches, permissionSettings } from '../stop/index.mjs';
 import { latestWatch } from '../watch/index.mjs';
 import { recordings } from '../record/index.mjs';
 import { historyInBackground, inspectMany } from './pool.mjs';
@@ -28,7 +29,7 @@ function addCode(item, result) {
   Object.assign(item, { bytes: result.bytes, unseen: result.unseen });
   for (const [data, names] of Object.entries(result.findings)) {
     const [first] = Object.values(names).sort((a, b) => (b.grade === 'reads') - (a.grade === 'reads'));
-    addEvidence(item, data, 'can', { source: 'code', names: Object.keys(names), grade: first.grade, file: first.file, text: first.evidence });
+    addEvidence(item, data, first.grade === 'reads' ? 'can' : 'named', { source: 'code', names: Object.keys(names), grade: first.grade, file: first.file, text: first.evidence });
   }
 }
 
@@ -69,7 +70,7 @@ export async function collect({ onProgress } = {}) {
     items.push(item);
   });
   agents.forEach(agent => {
-    const item = newItem('agent', { name: agent.name, version: agent.version, path: tidy(agent.paths[0] || '') || agent.dir, roots: agent.paths });
+    const item = newItem('agent', { name: agent.name, command: agent.command, version: agent.version, path: tidy(agent.paths[0] || '') || agent.dir, roots: agent.paths });
     if (agent.paths.length) addCode(item, results[apps.length + agents.filter(a => a.paths.length).indexOf(agent)]);
     if (agent.chats) addEvidence(item, 'chats', 'used', { source: 'stored', ...agent.chats });
     if (agent.reads?.files) addEvidence(item, 'files', 'used', { source: 'transcript', n: agent.reads.files, days: agent.reads.days });
@@ -96,7 +97,7 @@ export async function collect({ onProgress } = {}) {
   const watch = latestWatch();
   if (watch && started - watch.started < RECENT) addWatch(watch, find);
   addRecordings(recordings().filter(r => started - Date.parse(r.date) < RECENT), items, agents);
-  return { tool: 'check-everything', date: new Date(started).toISOString(), system: platform.name, seconds: Math.round((Date.now() - started) / 1000), shortcuts, items: finish(items) };
+  return { tool: 'check-everything', date: new Date(started).toISOString(), system: platform.name, seconds: Math.round((Date.now() - started) / 1000), shortcuts, items: finish(items), stop: { switches: findSwitches(items, platform.name), settings: permissionSettings(items, platform.name) } };
 }
 
 function addWatch(watch, find) {
@@ -133,13 +134,17 @@ export function finish(items) {
   return items.sort((a, b) => rank(b.level) - rank(a.level) || Object.keys(b.data).length - Object.keys(a.data).length || a.name.localeCompare(b.name));
 }
 
+const SENSORS = ['camera', 'microphone', 'location'];
+const usedSensor = (item, since) => SENSORS.some(type => item.data[type]?.evidence.some(e => e.level === 'used' && e.last >= since));
+
 /** Numbers only. Holds no names, paths or versions, so it is safe to share. */
-export function summarize(items) {
+export function summarize(items, now = Date.now()) {
   const levels = Object.fromEntries(LEVELS.map(l => [l, items.filter(i => i.level === l).length]));
   const data = DATA_TYPES.map(type => {
     const count = level => items.filter(i => rank(i.data[type]?.level || 'none') >= rank(level)).length;
     return { type, can: count('can'), used: count('used'), sent: count('sent') };
   }).filter(d => d.can);
   const kinds = kind => items.filter(i => kind.includes(i.kind)).length;
-  return { levels, data, total: items.length, apps: kinds(['app', 'program']), agents: kinds(['agent']), servers: kinds(['server']) };
+  const sensors = { used: items.filter(i => usedSensor(i, now - DAY)).length, can: items.filter(i => SENSORS.some(type => rank(i.data[type]?.level || 'none') >= rank('can'))).length };
+  return { levels, data, sensors, total: items.length, apps: kinds(['app', 'program']), agents: kinds(['agent']), servers: kinds(['server']) };
 }

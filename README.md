@@ -20,9 +20,9 @@ A row for each kind of your data: camera, microphone, screen, keyboard, location
 | **Used** | Your computer has a record of the program using it | The system's own record, the agent's own transcripts, or a watch |
 | **Sent** | The data was in what the program sent out | A recording of a terminal program |
 
-"Can" is never shown as proof that something was collected.
+"Can" is never shown as proof that something was collected. When only the name of the data is in the files, it is shown in the details and not counted.
 
-## Three questions
+## Four questions
 
 **What can they collect?**
 ```
@@ -33,6 +33,11 @@ npx check-everything
 ```
 npx check-everything watch
 npx check-everything watch report
+```
+
+**How do I stop it?** Shows the official switches of the programs you have, with steps and a link to the page of each company. It never changes a setting for you.
+```
+npx check-everything off
 ```
 
 **Did the story in the news affect me?** Looks for the traces of known stories, names the files, and shows what the company says about it. The first one is the device check in Claude Desktop in December 2026.
@@ -78,6 +83,6 @@ This tool was built with the help of Claude, which is made by Anthropic, one of 
 
 ## Help
 
-The most useful contributions are a new story in [`checks/`](checks) (a data file, no code), a new name in [`rules/data.json`](rules/data.json) with a planted test, and test results from Windows and Linux.
+The most useful contributions are a new story in [`checks/`](checks) (a data file, no code), an official switch in [`rules/stop.json`](rules/stop.json), a new name in [`rules/data.json`](rules/data.json) with a planted test, and test results from Windows and Linux.
 
 MIT licence.

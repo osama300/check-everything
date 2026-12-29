@@ -15,6 +15,9 @@ test('both languages have the same texts', () => {
   assert.deepEqual(shape(WORDS.ar), shape(WORDS.en));
   assert.deepEqual(Object.keys(WORDS.en.data).sort(), [...DATA_TYPES].sort());
 });
+test('every kind of evidence has a sentence', () => {
+  for (const { source } of Object.values(WORDS)) for (const kind of ['declared', 'allowed', 'code', 'system', 'watch', 'stored', 'transcript', 'remote', 'recording']) assert.equal(typeof source[kind], 'function', kind);
+});
 test('Arabic counting and sizes', () => {
   const words = { one: 'واحد', two: 'اثنان', few: 'برامج', many: 'برنامجًا', other: 'برنامج' };
   assert.deepEqual([1, 2, 3, 11, 100, 103].map(n => countAr(n, words)), ['واحد', 'اثنان', '3 برامج', '11 برنامجًا', '100 برنامج', '103 برامج']);
