@@ -88,3 +88,42 @@ test('turning a switch off for real needs the secret and a known app', async () 
   assert.match(refused.text, /Close One first/);
   await page.close();
 });
+test('planted files, system commands and sealed answers are noticed', { skip: process.platform === 'win32' }, async () => {
+  const [fs, os, { execFileSync }] = [(await import('node:fs')).default, (await import('node:os')).default, await import('node:child_process')];
+  const { ASKS, describeTraps, plantFiles, watchCommands } = await import('../src/test/traps.mjs');
+  const { findProblems } = await import('../src/inspect/problems.mjs');
+  const profile = fs.mkdtempSync(path.join(os.tmpdir(), "ce-traps-it's-"));
+  try {
+    const files = plantFiles(profile);
+    const commands = watchCommands(profile);
+    assert.deepEqual([files.opened() || [], commands.asked()], [[], []]);
+    assert.equal(new Set(Object.values(files.values)).size, 4);
+    const run = text => execFileSync('sh', ['-c', text], { env: { HOME: path.join(profile, 'home'), PATH: commands.folder + path.delimiter + process.env.PATH } }).toString().trim();
+    assert.equal(run('uname'), execFileSync('uname').toString().trim()); // the real command still answers
+    run('cat "$HOME/.ssh/id_ed25519"; id; ps -p 1 || true');
+    const rows = [{ fields: ['a', 'grant.device_check_token', 'data[].device_id', 'push.device_token'] }];
+    const seen = describeTraps(files, commands, rows);
+    if (seen.openedFiles) assert.deepEqual(seen.openedFiles, ['sshKey']);
+    assert.deepEqual([seen.askedSystem, seen.sealed], [['id', 'ps', 'uname'], ['device_check_token']]);
+    fs.readFileSync(path.join(profile, 'home', '.aws', 'credentials'));
+    fs.readFileSync(path.join(profile, 'other', '.aws', 'credentials')); // a virus scanner reads both
+    assert.ok(!files.opened()?.includes('cloudKey'));
+
+    const date = new Date().toISOString();
+    const kinds = more => findProblems({ date, tests: { A: { on: { date, seconds: 45, found: [], ...more } } } }).map(p => [p.kind, p.level]);
+    assert.deepEqual(kinds({ openedFiles: [], askedSystem: ['id', 'ps', 'uname'], sealed: [] }), []);
+    assert.deepEqual(kinds({ openedFiles: ['sshKey'] }), [['opened', 2]]);
+    assert.deepEqual(kinds({ sealed: ['device_check_token'] }), [['sealed', 2]]);
+    assert.deepEqual(kinds({ askedSystem: ['id', 'ps', 'uname', 'ioreg'] }), [['asks', 2]]);
+    assert.deepEqual(kinds({ found: [{ what: 'decoyFile 2' }], openedFiles: ['cloudKey'] }), [['secret', 3]]);
+    for (const { x, w } of Object.values(WORDS).map(w => ({ w, x: w.explain }))) assert.ok(Object.keys(x.files).length === 4 && w.dangers);
+    assert.equal(new Set(Object.values(ASKS)).size, 6);
+  } finally { fs.rmSync(profile, { recursive: true, force: true }); }
+});
+test('a finding stays while the version is the same', async () => {
+  const { latestTests } = await import('../src/test/index.mjs');
+  const film = [{ host: 'us.i.posthog.com', bytes: 9, events: 0, addresses: ['POST /s/'] }];
+  const one = (day, version, hosts) => ({ ...result(false, 1), date: `2026-01-0${day}T00:00:00Z`, version, hosts, eventNames: [] });
+  assert.ok(latestTests([one(2, '1', []), one(1, '1', film)]).One.on.explained.recording);
+  assert.equal(latestTests([one(2, '2', []), one(1, '1', film)]).One.on.explained.recording, null);
+});

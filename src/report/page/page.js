@@ -150,10 +150,19 @@ function story({ result, version, traces, code, check }) {
 
 // ---------- sharing ----------
 
+/** The three levels, each with its number and its programs. */
+function dangerSection() {
+  const w = words();
+  const shown = card(lang, D.summary, D.problems, D.coverage);
+  return el('section', {}, el('h1', {}, w.dangers), el('p', { class: 'note' }, w.dangersNote),
+    el('div', { class: 'levels' }, shown.cells.map(cell => el('div', { class: `level l${cell.level}${cell.number ? '' : ' none'}` },
+      el('strong', { class: 'number' }, String(cell.number)), el('div', {}, el('h2', {}, cell.text), el('p', { class: 'soft' }, RISK[lang][cell.level][1]),
+        cell.number ? el('ul', {}, shown.problems.filter(p => p.level === cell.level).map(p => el('li', {}, el('strong', {}, el('bdi', {}, p.name)), ': ', p.text, '.'))) : el('p', { class: 'soft' }, w.noneAt))))));
+}
 function shareSection() {
   const w = words();
-  const shown = card(lang, D.summary, D.problems);
-  return el('section', { class: 'first' }, picture(canvas => drawResult(canvas, shown, D), message(lang, D.summary, D.link, D.problems), shown.problems.length ? w.shareNoteNames : w.shareNote));
+  const shown = card(lang, D.summary, D.problems, D.coverage);
+  return el('section', { class: 'first' }, picture(canvas => drawResult(canvas, shown, D), message(lang, D.summary, D.link, D.problems, D.coverage), shown.problems.length ? w.shareNoteNames : w.shareNote));
 }
 
 // ---------- the page ----------
@@ -169,15 +178,15 @@ function draw() {
   document.getElementById('app').replaceChildren(...[
     el('div', { class: 'top' }, el('span', {}, el('bdi', {}, 'Check Everything'), ' ', el('bdi', {}, day(Date.parse(D.date)))), el('button', { type: 'button', lang: lang === 'ar' ? 'en' : 'ar', onclick: () => { lang = lang === 'ar' ? 'en' : 'ar'; draw(); } }, w.other)),
     D.summary && shareSection(),
-    el('h1', {}, D.summary ? headline(lang, D.summary).map(s => el('span', {}, s)) : w.title),
+    D.summary ? dangerSection() : el('h1', {}, w.title),
     el('p', { class: 'note' }, D.items || D.watch ? w.privateNote : w.sharedNote),
-    D.summary && tally(),
     D.tests && sentSection(D.tests, D.stop.switches),
     D.items && hiddenSection(D.items),
     D.stop && stopSection(D.stop),
     D.watch && watchSection(D.watch),
     stories.length > 0 && el('section', {}, el('h2', {}, w.stories), stories.map(story)),
     D.items && el('section', {}, el('h2', {}, w.byApp), el('input', { type: 'search', dir: 'auto', placeholder: w.search, 'aria-label': w.search, oninput: e => { query = e.target.value; refresh(); } }), results),
+    D.summary && el('section', {}, el('details', { class: 'access' }, el('summary', {}, el('h2', {}, w.accessTitle)), el('p', { class: 'note' }, w.accessNote, ' ', headline(lang, D.summary).join(' ')), tally())),
     el('section', { class: 'limits' }, el('h2', {}, w.limits), el('ul', {}, w.limitList.map(text => el('li', {}, text)))),
   ].flat().filter(Boolean));
   if (D.items) refresh();

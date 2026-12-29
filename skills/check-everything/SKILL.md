@@ -19,6 +19,8 @@ Use the `check-everything` MCP tools when they are connected. Otherwise run the 
 | Did the story in the news affect me? | `am_i_affected` | `check-everything affected` |
 | What does this terminal program send? | ask the user to run it, then `read_recording` | `check-everything record -- <command>` |
 
+Start with `dangerous`: how many programs are very dangerous, dangerous, or collect data, with their names and the reason. If it is empty, say that nothing was found and how many programs were checked and opened. Being able to reach the camera or files is ordinary: give it as one number at the end, never as a danger.
+
 A check takes about a minute. Start a watch only when the user asks for one.
 
 `hidden` on a program means signs of a hidden device check: `danger` is code that gathers many details about the computer together with an encrypted file that the app opens, `warning` is the first sign alone. Start your answer with it. Name the file, say what is gathered, and say that it does not show that data was sent. Then search the internet for the app's name with the file's name, to see whether someone explained it.
@@ -28,7 +30,7 @@ A test opens a window on the user's screen for 45 seconds, so run it only when t
 ## How to answer
 
 1. Begin with the answer in one sentence, in the user's language.
-2. Group the rest by the user's data (camera, files, device identity), not by program.
+2. When the user asks about access, group by the user's data (camera, files, device identity), not by program.
 3. Keep the three levels apart:
    - **can**: the program is able to reach it. Never write that it collected it.
    - **used**: this computer has a record of use.

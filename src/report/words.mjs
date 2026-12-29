@@ -35,6 +35,7 @@ export const WORDS = {
     identity: { machineId: 'machine ID', serial: 'serial number', computerName: 'computer name', userName: 'user name', homeFolder: 'home folder path', currentFolder: 'current folder path', processor: 'processor model', gitEmail: 'git email', networkCard: 'network card address', localAddress: 'local network address', decoySecret: 'a made-up secret from the environment' },
     privateNote: 'This page is stored only on your computer. It holds the names of your programs, so share the picture and not the page.',
     sharedNote: 'This page holds numbers, and the names of programs where something was found. It has no names of folders or people.',
+    dangers: 'Dangerous programs', dangersNote: 'Only programs where something was found. Being able to use the camera or your files is ordinary and does not count.', noneAt: 'none found', accessTitle: 'Statistics: what programs are able to reach', accessNote: 'This is ordinary for most programs and is not a warning.',
     byApp: 'Programs', search: 'Search by name', nothing: 'No program matches.',
     where: 'Location', unseen: 'Not checked in this program', unseenParts: { archives: 'compressed files', unread: 'files that could not be read', engine: 'the browser engine inside it', partial: 'the rest of a very large program' }, failed: 'This program could not be checked.',
     watch: 'While being watched', watchRange: (from, to) => `From ${from} to ${to}`, watchRunning: 'The watch is still running.', sent: 'Sent', received: 'Received', servers: 'Servers', away: 'Sent while you were away', program: 'Program', hourly: 'Sent each hour', awayMark: 'You were away', noTraffic: 'This system does not show how much each program sent.', nothingSent: 'No program sent anything during the watch.', amountOnly: 'This shows how much was sent and by which program. The content is encrypted and was not read.',
@@ -49,10 +50,12 @@ export const WORDS = {
     details: { processor: 'processor', memory: 'memory', uptime: 'time since start', system: 'system version', screen: 'screens', graphics: 'graphics card', language: 'language and country', timeZone: 'time zone', battery: 'battery', activity: 'whether you are active', translation: 'processor translation', network: 'network', computerName: 'computer name', userName: 'user name', machineId: 'device ID', disk: 'disk', virtualMachine: 'virtual machine', debugger: 'inspection tools', attestation: 'device proof from Apple', typing: 'key presses' },
     explain: {
       title: 'What did they send, and how do I stop it?', note: 'From tests of clean copies on this computer. The kind of an event is worked out from its name.', kinds: 'What kind of events are they?', to: 'Who received them?', why: 'Why?', notFound: 'We looked for these in the messages and did not find them:', fix: 'How do I stop it and keep using the app?',
+      sentDecoy: 'It sent a made-up secret that we had planted.', opened: 'It opened private files that we had planted, and nobody asked it to:', openedNone: 'We planted a made-up SSH key, cloud key, password file and browser logins. It opened none of them.', asked: 'System commands it ran to learn about the computer:', sealed: 'It sent a field with a sealed answer about the device:',
+      files: { sshKey: 'SSH key', cloudKey: 'cloud key', passwords: 'password file', browserLogins: 'browser logins' },
       recording: company => `It sent a recording of what its window shows to ${company}.`,
       kind: { trials: ['Trials of new features', 'The company switches features on for a part of the users and compares.'], errors: ['Errors', 'What failed, so that it can be repaired.'], assistant: ['AI assistant', 'The built-in assistant and agents: starting, stopping and settings.'], speed: ['Speed', 'How long starting and other work took.'], setup: ['Setup', 'Extensions, themes, folders and accounts: how many and which.'], usage: ['Usage', 'Which screens and commands were used.'], other: ['Other', 'The name does not show the purpose.'] },
       service: { usage: 'usage data', trials: 'which trial features to switch on', downloads: 'lists and downloads', updates: 'updates', errors: 'errors and speed', usageOrModel: 'usage data or the AI model', other: 'other services', unknown: 'purpose unknown' },
-      tested: (before, after) => `Tested here: ${before} events before the switch, ${after} after it.`, stillSends: 'The switch does not stop everything.', stillFound: 'After the switch this was still sent:', recordingStopped: 'The recording of the window stopped as well.',
+      tested: (before, after) => `Tested here: ${before} events before the switch, ${after} after it.`, stillSends: 'The switch does not stop everything.', stillFound: 'After the switch this was still sent:', recordingStopped: 'No recording of the window was seen after it.',
       command: 'Turn it off with one command:', apply: 'Turn it off in my app', plan: 'This will be changed, and a copy of the old file is kept:', closeFirst: 'Close the app first.', yes: 'Yes, turn it off', no: 'Cancel', applied: 'It is off in your app. Open the app again if it was open.',
     },
     stamp: 'CHECKED', shareNote: 'No names of your programs are on the picture.', shareNoteNames: 'The picture names only the programs where something was found.', saveImage: 'Save picture', copyText: 'Copy message', copied: 'Copied.', copyFail: 'Copying did not work. Select the text and copy it.',
@@ -117,6 +120,7 @@ export const WORDS = {
     identity: { machineId: 'معرّف الجهاز', serial: 'الرقم التسلسلي', computerName: 'اسم الجهاز', userName: 'اسم المستخدم', homeFolder: 'مسار المجلد الرئيسي', currentFolder: 'مسار المجلد الحالي', processor: 'نوع المعالج', gitEmail: 'بريد git', networkCard: 'عنوان بطاقة الشبكة', localAddress: 'العنوان على الشبكة المحلية', decoySecret: 'سر وهمي وضعناه في بيئة التشغيل' },
     privateNote: 'هذه الصفحة محفوظة على جهازك فقط. فيها أسماء برامجك، لذلك شارك الصورة ولا تشارك الصفحة.',
     sharedNote: 'في هذه الصفحة أرقام، وأسماء البرامج التي وجدنا فيها شيئًا. لا تحتوي على أسماء مجلدات أو أشخاص.',
+    dangers: 'البرامج الخطيرة', dangersNote: 'هنا البرامج التي وجدنا فيها شيئًا فقط. القدرة على استعمال الكاميرا أو الملفات أمر عادي ولا تُحسب.', noneAt: 'لم نجد', accessTitle: 'إحصاء: ما تستطيع البرامج الوصول إليه', accessNote: 'هذا عادي في معظم البرامج، وليس تحذيرًا.',
     byApp: 'البرامج', search: 'ابحث بالاسم', nothing: 'لا يوجد برنامج مطابق.',
     where: 'المكان', unseen: 'ما لم يُفحص في هذا البرنامج', unseenParts: { archives: 'ملفات مضغوطة', unread: 'ملفات تعذرت قراءتها', engine: 'محرك المتصفح بداخله', partial: 'بقية برنامج كبير جدًا' }, failed: 'تعذّر فحص هذا البرنامج.',
     watch: 'أثناء المراقبة', watchRange: (from, to) => `من ${from} إلى ${to}`, watchRunning: 'المراقبة ما زالت تعمل.', sent: 'أرسل', received: 'استقبل', servers: 'الخوادم', away: 'أرسل وأنت بعيد', program: 'البرنامج', hourly: 'المُرسَل في كل ساعة', awayMark: 'كنت بعيدًا عن الجهاز', noTraffic: 'هذا النظام لا يبيّن كم أرسل كل برنامج.', nothingSent: 'لم يرسل أي برنامج شيئًا أثناء المراقبة.', amountOnly: 'يبيّن هذا كم أُرسل وأي برنامج أرسله. المحتوى مشفّر ولم نقرأه.',
@@ -131,10 +135,12 @@ export const WORDS = {
     details: { processor: 'المعالج', memory: 'الذاكرة', uptime: 'مدة التشغيل', system: 'إصدار النظام', screen: 'الشاشات', graphics: 'بطاقة الرسوم', language: 'اللغة والبلد', timeZone: 'المنطقة الزمنية', battery: 'البطارية', activity: 'هل تستعمل الجهاز الآن', translation: 'ترجمة المعالج', network: 'الشبكة', computerName: 'اسم الجهاز', userName: 'اسم المستخدم', machineId: 'معرّف الجهاز', disk: 'القرص', virtualMachine: 'الجهاز الافتراضي', debugger: 'أدوات الفحص', attestation: 'إثبات الجهاز من Apple', typing: 'ضغطات المفاتيح' },
     explain: {
       title: 'ماذا أرسلت، وكيف أوقفها؟', note: 'النتائج من اختبار نسخ نظيفة على هذا الجهاز. نعرف نوع الحدث من اسمه.', kinds: 'ما نوع هذه الأحداث؟', to: 'من استلمها؟', why: 'لماذا؟', notFound: 'بحثنا عن هذه البيانات فيما أُرسل ولم نجدها:', fix: 'كيف أوقفها وأبقى أستعمل التطبيق؟',
+      sentDecoy: 'أرسل سرًّا وهميًا وضعناه له.', opened: 'فتح ملفات خاصة وضعناها طُعمًا، ولم يطلب منه أحد ذلك:', openedNone: 'وضعنا له مفتاح SSH ومفتاح خدمة سحابية وملف كلمات مرور وبيانات دخول متصفح، كلها وهمية، ولم يفتح أيًّا منها.', asked: 'أوامر النظام التي شغّلها ليعرف عن الجهاز:', sealed: 'أرسل حقلًا فيه نتيجة مغلقة عن الجهاز:',
+      files: { sshKey: 'مفتاح SSH', cloudKey: 'مفتاح خدمة سحابية', passwords: 'ملف كلمات المرور', browserLogins: 'بيانات دخول المتصفح' },
       recording: company => `أرسل إلى \u2068${company}\u2069 تسجيلًا لما يظهر في نافذته.`,
       kind: { trials: ['تجارب ميزات جديدة', 'تشغّل الشركة ميزات عند بعض المستخدمين وتقارن.'], errors: ['أخطاء', 'ما الذي تعطّل، لإصلاحه.'], assistant: ['المساعد الذكي', 'تشغيل المساعد والوكلاء المدمجين وإيقافهم وإعداداتهم.'], speed: ['السرعة', 'كم استغرق التشغيل والأعمال الأخرى.'], setup: ['الإعداد', 'الإضافات والسمات والمجلدات والحسابات: عددها وأيها.'], usage: ['الاستعمال', 'أي الشاشات والأوامر استُعملت.'], other: ['أخرى', 'لا يبيّن الاسم الغرض.'] },
       service: { usage: 'بيانات الاستخدام', trials: 'أي الميزات التجريبية تُشغَّل', downloads: 'قوائم وتنزيلات', updates: 'التحديثات', errors: 'الأخطاء والسرعة', usageOrModel: 'بيانات الاستخدام أو نموذج الذكاء الاصطناعي', other: 'خدمات أخرى', unknown: 'الغرض غير معروف' },
-      tested: (before, after) => `جرّبناه هنا. عدد الأحداث قبل الإيقاف: ${before}، وبعده: ${after}.`, stillSends: 'لا يوقف هذا المفتاح كل شيء.', stillFound: 'وبعد الإيقاف بقي هذا يُرسل:', recordingStopped: 'وتوقف تسجيل النافذة أيضًا.',
+      tested: (before, after) => `جرّبناه هنا. عدد الأحداث قبل الإيقاف: ${before}، وبعده: ${after}.`, stillSends: 'لا يوقف هذا المفتاح كل شيء.', stillFound: 'وبعد الإيقاف بقي هذا يُرسل:', recordingStopped: 'ولم نرَ تسجيلًا للنافذة بعده.',
       command: 'أوقفها بأمر واحد:', apply: 'أوقفها في تطبيقي', plan: 'سيتغيّر هذا، وتُحفظ نسخة من الملف القديم:', closeFirst: 'أغلق التطبيق أولًا.', yes: 'نعم، أوقفها', no: 'إلغاء', applied: 'أُوقفت في تطبيقك. إذا كان مفتوحًا فأعد فتحه.',
     },
     stamp: 'تم الفحص', shareNote: 'لا تظهر أسماء برامجك في الصورة.', shareNoteNames: 'تظهر في الصورة أسماء البرامج التي وجدنا فيها شيئًا فقط.', saveImage: 'احفظ الصورة', copyText: 'انسخ الرسالة', copied: 'نُسخت الرسالة.', copyFail: 'لم ينجح النسخ. حدّد النص وانسخه.',
@@ -186,42 +192,41 @@ export function formatBytes(n) {
   while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
   return `${n >= 100 || i === 0 ? Math.round(n) : n.toFixed(1)} ${units[i]}`;
 }
-const PROBLEM = {
+export const PROBLEM = {
   en: {
     ran: () => 'Holds a hidden device check. Traces show it ran on my computer', started: () => 'Holds a hidden device check. Traces show it started on my computer', code: () => 'Has a hidden device check inside',
-    hidden: () => 'Gathers details about my computer, and hides a part of itself in an encrypted file', records: () => 'Sent a recording of what its window shows', sent: () => 'Sent my device ID', gathers: () => 'Gathers many details about my computer in one place',
+    hidden: () => 'Gathers details about my computer, and hides a part of itself in an encrypted file', secret: () => 'Sent a made-up secret that I planted', opened: () => 'Opened private files that I planted, without being asked', sealed: () => 'Sent a sealed answer about my device', asks: () => 'Asked my computer for many kinds of details about itself', records: () => 'Sent a recording of what its window shows', sent: () => 'Sent my device ID', gathers: () => 'Gathers many details about my computer in one place',
     events: p => `A clean copy sent ${p.n.toLocaleString('en')} events with a device or installation ID in ${p.seconds} seconds`,
   },
   ar: {
     ran: () => 'فيه فحص مخفي للجهاز، وآثاره تدل على أنه عمل على جهازي', started: () => 'فيه فحص مخفي للجهاز، وآثاره تدل على أنه بدأ على جهازي', code: () => 'فيه فحص مخفي للجهاز',
-    hidden: () => 'يجمع تفاصيل جهازي، ويخفي جزءًا منه في ملف مشفر', records: () => 'أرسل تسجيلًا لما يظهر في نافذته', sent: () => 'أرسل معرّف جهازي', gathers: () => 'يجمع تفاصيل كثيرة عن جهازي في موضع واحد',
+    hidden: () => 'يجمع تفاصيل جهازي، ويخفي جزءًا منه في ملف مشفر', secret: () => 'أرسل سرًّا وهميًا وضعته له', opened: () => 'فتح ملفات خاصة وضعتها طُعمًا، دون أن يُطلب منه', sealed: () => 'أرسل نتيجة فحص مغلقة عن جهازي', asks: () => 'سأل جهازي عن أنواع كثيرة من تفاصيله', records: () => 'أرسل تسجيلًا لما يظهر في نافذته', sent: () => 'أرسل معرّف جهازي', gathers: () => 'يجمع تفاصيل كثيرة عن جهازي في موضع واحد',
     events: p => `نسخة نظيفة منه أرسلت ${countAr(p.n, { one: 'حدثًا واحدًا', two: 'حدثين', few: 'أحداث', many: 'حدثًا', other: 'حدث' }).replace(/^\d+/, d => Number(d).toLocaleString('en'))} بمعرّف الجهاز أو التثبيت في ${p.seconds} ثانية`,
   },
 };
-/** Everything on the picture. Programs with a finding take it over. The number counts programs that are able to reach data, and the words next to it say so. */
-export function card(lang, s, problems = []) {
+export const RISK = {
+  en: { 3: ['very dangerous', 'Hides a check of my device, or sends secrets'], 2: ['dangerous', 'Watches me or my computer'], 1: ['collect data', 'Send how I use them, with an ID'] },
+  ar: { 3: ['خطير جدًا', 'يخفي فحصًا لجهازي، أو يرسل أسرارًا'], 2: ['خطير', 'يراقبني أو يراقب جهازي'], 1: ['يجمع بيانات', 'يرسل طريقة استعمالي مع معرّف'] },
+};
+/** Everything on the picture: how many programs at each level, and which ones. What programs are able to reach is ordinary, so it is one line at the end. */
+export function card(lang, s, problems = [], coverage = null) {
   const ar = lang === 'ar';
   const number = s.levels.can + s.levels.used + s.levels.sent;
-  const can = type => s.data.find(d => d.type === type)?.can || 0;
-  const cells = [
-    s.sensors.used ? { number: s.sensors.used, used: true, text: ar ? 'استعمل الكاميرا أو الميكروفون أو الموقع خلال 24 ساعة' : 'used camera, mic or location in the last 24 hours' } : { number: can('location'), text: ar ? 'يستطيع معرفة موقعي' : 'can reach my location' },
-    { number: can('camera'), text: ar ? 'يستطيع الوصول إلى الكاميرا' : 'can reach my camera' },
-    { number: can('microphone'), text: ar ? 'يستطيع الوصول إلى الميكروفون' : 'can reach my microphone' },
-    { number: can('files'), text: ar ? 'يستطيع الوصول إلى ملفاتي' : 'can reach my files' },
-  ];
-  const danger = problems.some(p => ['ran', 'started', 'code', 'hidden', 'records'].includes(p.kind));
-  const one = problems.length === 1;
-  const warning = danger ? (ar ? 'تحذير: خطر على خصوصيتي' : 'Warning: my privacy is at risk') : ar ? `تحذير: ${one ? 'هذا البرنامج يجمع' : 'هذه البرامج تجمع'} بيانات` : `Warning: ${one ? 'this app collects' : 'these apps collect'} data`;
+  const of = level => problems.filter(p => p.level === level).length;
+  const bad = of(3) + of(2);
+  const title = bad ? (ar ? `وجدت ${countAr(bad, { one: 'برنامجًا خطيرًا', two: 'برنامجين خطيرين', few: 'برامج خطيرة', many: 'برنامجًا خطيرًا', other: 'برنامج خطير' })}` : `I found ${bad} dangerous ${bad === 1 ? 'app' : 'apps'}`)
+    : problems.length ? (ar ? `${problems.length === 1 ? 'هذا البرنامج يجمع' : 'هذه البرامج تجمع'} بيانات` : `${problems.length === 1 ? 'This app collects' : 'These apps collect'} data`) : ar ? 'لم أجد برنامجًا خطيرًا' : 'I found no dangerous app';
   return {
-    danger, problems: problems.map(p => ({ name: p.app, text: PROBLEM[lang][p.kind](p) })), number, total: s.total, cells,
-    title: problems.length ? warning : ar ? 'فحصت كل شيء' : 'I checked everything', subtitle: ar ? 'البرامج ووكلاء الذكاء الاصطناعي على جهازي' : 'the programs and AI agents on my computer',
-    text: ar ? 'من البرامج على جهازي تستطيع الوصول إلى بياناتي' : 'of my programs can reach my personal data',
+    danger: bad > 0, problems: problems.map(p => ({ name: p.app, level: p.level, text: PROBLEM[lang][p.kind](p) })), title,
+    subtitle: !coverage ? (ar ? 'البرامج ووكلاء الذكاء الاصطناعي على جهازي' : 'the programs and AI agents on my computer') : ar ? `عدد البرامج والوكلاء والإضافات المفحوصة: ${coverage.code}، وجُرّب منها بالتشغيل: ${coverage.opened}` : `${coverage.code} programs, agents and add-ons checked, ${coverage.opened} of them opened and watched`,
+    cells: [3, 2, 1].map(level => ({ level, number: of(level), text: RISK[lang][level][0] })),
+    access: ar ? `للإحصاء فقط: برامج تستطيع الوصول إلى بيانات مثل الكاميرا والملفات: \u2066${number}/${s.total}\u2069` : `For the record: ${number}/${s.total} are able to reach data such as camera and files`,
   };
 }
 /** The message people paste in a chat. It holds what the picture holds. */
-export function message(lang, s, link, problems) {
-  const { problems: found, title, number, total, text, cells } = card(lang, s, problems);
-  return [`${title}.`, ...found.map(p => `${p.name}: ${p.text}.`), lang === 'ar' ? `\u2066${number}/${total}\u2069 ${text}.` : `${number}/${total} ${text}.`, ...(cells[0].used ? [`${cells[0].number} ${cells[0].text}.`] : []), '', lang === 'ar' ? 'افحص جهازك:' : 'Check yours:', link || 'npx check-everything'].join('\n');
+export function message(lang, s, link, problems, coverage) {
+  const { problems: found, title, subtitle, cells, access } = card(lang, s, problems, coverage);
+  return [`${title}.`, `${subtitle}.`, '', ...cells.map(c => `${c.text}: ${c.number}`), ...(found.length ? ['', ...found.map(p => `${p.name}: ${p.text}.`)] : []), '', `${access}.`, '', lang === 'ar' ? 'افحص جهازك:' : 'Check yours:', link || 'npx check-everything'].join('\n');
 }
 /** The picture of one test: how much an app sent before anyone touched it, and after its switch. */
 export function testCard(lang, app, on, off, by) {

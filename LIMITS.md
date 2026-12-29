@@ -22,6 +22,10 @@
 - An event is a record with a name and a time. Data in another form, such as protobuf, is counted as a request and not as events.
 - Only what goes through the test is counted. Parts of an app that use the system's own network functions can go around it. Connections of that kind are counted and shown, on Windows only for the main program.
 - Zero events does not mean zero traffic. Updates and other services go on, and the page lists them.
+- Planted files show only what the app opens within 45 seconds. Some disks do not note when a file was opened, and the result then says "not known".
+- System commands are seen only when the app calls them by name. A command called with its full path, or a direct question to the system, is missed. Not watched on Windows.
+- A recording of a window is not sent in every run. In three runs of HyperFrames it was seen once. A finding therefore stays for 30 days while the version is the same.
+- The levels are our own scale. "Dangerous" says what was seen, not that a company has bad intentions or broke a law.
 - A field named like an ID is reported by its name. The tool does not know what the company does with it.
 - Some apps, Claude Desktop among them, refuse to start while they are watched.
 - A clean copy still runs on your computer. Things that an app does outside its own folders, such as an update, can happen as when you open it yourself.
@@ -48,4 +52,4 @@
 - A program that refuses the certificate is listed under "Could not see inside".
 
 **Tested so far**
-- macOS: used for real, and app tests with Visual Studio Code, Antigravity, Antigravity IDE and HyperFrames. Windows and Linux: only the reading of their output is tested, with samples. Neither has been run on a real computer yet.
+- macOS: used for real, and app tests with Visual Studio Code, Antigravity, Antigravity IDE, HyperFrames, HTTP Toolkit and Google Chrome. Windows and Linux: only the reading of their output is tested, with samples. Neither has been run on a real computer yet.

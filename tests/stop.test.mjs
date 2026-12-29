@@ -55,12 +55,10 @@ test('a name in the code is never counted', () => {
   assert.deepEqual(s.data.map(d => d.type), ['camera']);
   assert.deepEqual([s.levels.named, s.levels.none, s.sensors], [1, 1, { used: 1, can: 2 }]);
 });
-test('the picture counts what can reach data, and shows recorded use only when there is some', () => {
-  const s = summarize(items(), 2000);
-  const now = card('en', s);
-  assert.deepEqual([now.number, now.total, now.cells[0].number, now.cells[0].used, now.problems], [2, 4, 1, true, []]);
-  const later = card('en', summarize(items(), 1000 + 2 * 864e5)); // the use is older than a day
-  assert.equal(later.cells[0].used, undefined);
+test('being able to reach data is a statistic and never a danger', () => {
+  const shown = card('en', summarize(items(), 2000), [], { code: 4, opened: 0 });
+  assert.deepEqual([shown.danger, shown.problems, shown.cells.map(c => c.number)], [false, [], [0, 0, 0]]);
+  assert.match(shown.access, /2\/4/);
 });
 test('settings are offered only where a permission was given or used', () => {
   assert.deepEqual(permissionSettings(items(), 'macOS').map(s => [s.data, s.programs]), [['camera', ['Meet']]]);

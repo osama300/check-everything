@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { exists, list, powershell, run } from '../lib/system.mjs';
 import { openRecorder, saveResult, savedResults } from '../record/index.mjs';
+import { describeTraps, plantFiles, watchCommands } from './traps.mjs';
 import { explain } from '../record/explain.mjs';
 import { SWITCHES, matches } from '../stop/index.mjs';
 import { platform } from '../platform/index.mjs';
@@ -61,9 +62,10 @@ function emptyHome(profile) {
   if (process.platform === 'darwin') return { HOME: inside(), TMPDIR: inside('tmp') };
   return { HOME: inside(), XDG_CONFIG_HOME: inside('.config'), XDG_DATA_HOME: inside('.local', 'share'), XDG_STATE_HOME: inside('.local', 'state'), XDG_CACHE_HOME: inside('.cache') };
 }
-function start(how, profile, recorder) {
+function start(how, profile, recorder, commands) {
   const env = Object.fromEntries(Object.entries(recorder.environment).filter(([name]) => name === 'DEPLOY_SECRET_TOKEN' || !/^(?:ELECTRON_|VSCODE_|CLAUDE|ANTHROPIC|CHROME_)|(?:TOKEN|SECRET|PASSWORD|API_KEY)$/.test(name)));
   Object.assign(env, emptyHome(profile));
+  if (commands) env.PATH = commands + path.delimiter + env.PATH;
   // Editors keep extensions somewhere else. Without this, the person's own extensions would run and send too.
   const flags = [`--user-data-dir=${path.join(profile, 'data')}`, `--extensions-dir=${path.join(profile, 'extensions')}`, `--proxy-server=${recorder.address}`, `--ignore-certificate-errors-spki-list=${recorder.keyHashes.join(',')}`, '--no-first-run', '--no-default-browser-check', '--use-mock-keychain', '--password-store=basic']; // the last two keep it away from saved passwords
   // Its own process group, so that stopping it also stops its helpers.
@@ -128,10 +130,12 @@ export async function testApp(app, { off = false, seconds = SECONDS, onRow, sign
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(official.test.content, null, 2));
     }
-    recorder = await openRecorder({ onRow });
+    const files = plantFiles(profile);
+    const commands = watchCommands(profile);
+    recorder = await openRecorder({ onRow, planted: files.values });
     const date = new Date();
     const direct = new Set();
-    child = start(how, profile, recorder);
+    child = start(how, profile, recorder, commands.folder);
     child.failed.then(() => { child.broken = true; });
     for (let second = 1; second <= seconds && !signal?.aborted && !cancelled; second++) {
       await sleep(1000);
@@ -143,7 +147,7 @@ export async function testApp(app, { off = false, seconds = SECONDS, onRow, sign
     }
     if (signal?.aborted) return null;
     if (cancelled) throw new Error('Stopped. The clean copy was closed.');
-    const result = recorder.summary({ app: app.name, date: date.toISOString(), seconds, off, system: platform.name, version: platform.facts(app).version, outsideProxy: direct.size });
+    const result = recorder.summary({ app: app.name, date: date.toISOString(), seconds, off, system: platform.name, version: platform.facts(app).version, outsideProxy: direct.size, ...describeTraps(files, commands, recorder.rows) });
     saveResult('tests', off ? '-off' : '', date, result);
     return { ...result, explained: explain(result) };
   } finally {
@@ -155,9 +159,18 @@ export async function testApp(app, { off = false, seconds = SECONDS, onRow, sign
   }
 }
 
+/** Not every run shows everything: a recording of the window is sometimes sent only after the 45 seconds. So a finding stays while the version is the same. */
+function withEarlier(results) {
+  const [last] = results;
+  if (!last) return null;
+  const same = results.filter(r => r.version === last.version && Date.parse(last.date) - Date.parse(r.date) < 30 * 864e5);
+  const all = key => (same.some(r => r[key]) ? [...new Set(same.flatMap(r => r[key] || []))] : null);
+  const decoys = same.slice(1).flatMap(r => r.found.filter(f => f.what.startsWith('decoy')));
+  const recording = same.map(r => explain(r).recording).find(Boolean) || null;
+  return { ...last, openedFiles: all('openedFiles'), askedSystem: all('askedSystem'), sealed: all('sealed'), found: [...last.found, ...decoys], explained: { ...explain(last), recording } };
+}
 /** The latest result for each app, before and after the switch. */
-export function latestTests() {
-  const all = savedResults('tests');
-  const latest = (name, off) => { const r = all.find(t => t.app === name && !!t.off === off); return r ? { ...r, explained: explain(r) } : null; };
-  return Object.fromEntries([...new Set(all.map(r => r.app))].map(name => [name, { on: latest(name, false), off: latest(name, true) }]));
+export function latestTests(results = savedResults('tests')) {
+  const latest = (name, off) => withEarlier(results.filter(t => t.app === name && !!t.off === off));
+  return Object.fromEntries([...new Set(results.map(r => r.app))].map(name => [name, { on: latest(name, false), off: latest(name, true) }]));
 }

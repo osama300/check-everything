@@ -107,7 +107,7 @@ const commands = {
     for (let i = 0; i < Math.min(10, Math.max(1, Number(options.times) || 1)); i++) {
       const result = await testApp(app, { off: options.off });
       results.push(result);
-      if (!options.json) say(`${result.app}: ${result.events} events, ${result.eventsWithDevice} with a device or installation ID field, ${result.requests} requests, ${result.bytes} bytes in ${result.seconds} s${result.off ? ', switch off' : ''}`);
+      if (!options.json) say(`${result.app}: ${result.events} events, ${result.eventsWithDevice} with a device or installation ID field, ${result.requests} requests, ${result.bytes} bytes in ${result.seconds} s${result.off ? ', switch off' : ''}`, `  Planted private files it opened: ${result.openedFiles?.join(', ') || (result.openedFiles ? 'none' : 'not known on this disk')}. System commands about the computer: ${result.askedSystem?.join(', ') || (result.askedSystem ? 'none seen' : 'not watched here')}. Sealed device fields: ${result.sealed.join(', ') || 'none seen'}`);
     }
     if (options.json) say(JSON.stringify(results));
     else say('', 'Servers:', ...results.at(-1).hosts.map(h => `  ${h.host}: ${h.requests} requests, ${h.events} events, ${h.bytes} bytes`), ...(results.at(-1).outsideProxy ? [`${results.at(-1).outsideProxy} connections went around the test, so the real number can be higher.`] : []));

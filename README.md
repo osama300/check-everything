@@ -46,7 +46,17 @@ Apps built on the Chromium engine can be tested, which includes most editors, ch
 npx check-everything report
 ```
 
-It takes about a minute, and starts with a picture you can share. Below it is a row for each kind of your data: camera, microphone, screen, keyboard, location, contacts, calendar, photos, files, passwords and keys, device identity, and your chats with agents. In each row, a mark for each program, at one of three levels:
+It takes about a minute, and starts with a picture you can share. The picture counts the programs where something was found, at three levels, and names them:
+
+| Level | What was found |
+|---|---|
+| **Very dangerous** | A hidden device check, or the app sent a made-up secret that was planted for it |
+| **Dangerous** | It sent a recording of its window, opened planted private files, sent your device ID or a sealed answer about your device, or asked the system for many kinds of details |
+| **Collects data** | It sends usage events with a device or installation ID, or its code gathers many details in one place |
+
+The levels are this tool's own scale. Being able to use the camera or your files is ordinary. It is one line of statistics, and never a danger.
+
+Further down, the statistics have a row for each kind of your data: camera, microphone, screen, keyboard, location, contacts, calendar, photos, files, passwords and keys, device identity, and your chats with agents. In each row, a mark for each program, at one of three levels:
 
 | Level | Meaning | Where it comes from |
 |---|---|---|
@@ -65,7 +75,14 @@ In December 2026, [LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-con
 3. It looks for an encrypted file that the app opens by itself.
 4. It searches the installed version for the code and the traces of known stories.
 
-When it finds a known story, or signs 2 and 3 together, the picture turns red and names the app. The same happens when a test shows that an app sends an ID of your device. An app without a finding is never on the picture. It cannot open the encrypted file. The researchers needed a key from the company's server for that.
+A test goes on with the next steps, in a clean copy:
+
+5. It plants a made-up SSH key, cloud key, password file and browser logins, and sees whether the app opens or sends them.
+6. It lists the system commands the app runs to learn about your computer.
+7. It looks for fields with a sealed answer about the device. That is how the one in Claude Desktop, `device_check_token`, was noticed.
+8. It looks for recordings of the window.
+
+When something is found, the picture turns red and names the app. An app without a finding is never on the picture. It cannot open the encrypted file. The researchers needed a key from the company's server for that.
 
 ## More questions
 

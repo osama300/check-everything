@@ -125,7 +125,7 @@ test('the code of a known story in the installed app turns the picture into a wa
   const found = runCheck(quiet, { code: stories[check.id], version: '1.0' });
   assert.equal(found.result, 'code');
   assert.equal(runCheck(quiet, { version: '1.0' }).result, 'nothing-found');
-  assert.deepEqual(findProblems({ affected: [found], items: [{ name: 'Claude', data: {}, hidden: { level: 'danger' } }] }), [{ app: 'Claude Desktop', kind: 'code' }]); // one program, one entry
+  assert.deepEqual(findProblems({ affected: [found], items: [{ name: 'Claude', data: {}, hidden: { level: 'danger' } }] }), [{ app: 'Claude Desktop', kind: 'code', level: 3 }]); // one program, one entry
 });
 test('the picture names every program with a finding, and no other', () => {
   const date = '2026-12-29T10:00:00.000Z';
@@ -135,12 +135,14 @@ test('the picture names every program with a finding, and no other', () => {
   const affected = [{ result: 'nothing-found', check: { app: { name: 'Claude Desktop', names: ['Claude'] } } }];
   const problems = findProblems({ items, tests, affected, date, stop: { switches: [{ program: 'Off', programs: ['Off'], state: 'off' }] } });
   assert.deepEqual(problems.map(p => [p.app, p.kind]), [['Any App', 'hidden'], ['Agent', 'sent'], ['Editor', 'events']]);
+  assert.deepEqual(problems.map(p => p.level), [3, 2, 1]);
+  assert.deepEqual(card('en', { levels: { can: 1, used: 0, sent: 0 }, data: [], sensors: { used: 0 }, total: 2 }, problems).cells.map(c => c.number), [1, 1, 1]);
   const summary = { levels: { can: 1, used: 0, sent: 0 }, data: [], sensors: { used: 0 }, total: 2 };
   for (const lang of ['ar', 'en']) {
     const text = message(lang, summary, null, problems);
     for (const name of ['Any App', 'Agent', 'Editor', '1,329']) assert.ok(text.includes(name), name);
     for (const name of ['Claude', 'Quiet', 'Silent', 'Old', 'Off']) assert.ok(!text.includes(name), name);
     assert.ok(!card(lang, summary, []).problems.length && !message(lang, summary, null, []).includes('Claude'));
-    for (const kind of ['ran', 'started', 'code', 'hidden', 'sent', 'gathers', 'events']) assert.ok(card(lang, summary, [{ app: 'A', kind, n: 3, seconds: 45 }]).problems[0].text);
+    for (const kind of ['ran', 'started', 'code', 'hidden', 'secret', 'opened', 'sealed', 'asks', 'records', 'sent', 'gathers', 'events']) assert.ok(card(lang, summary, [{ app: 'A', kind, level: 1, n: 3, seconds: 45 }]).problems[0].text);
   }
 });

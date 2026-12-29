@@ -59,11 +59,12 @@ export function summarizeTraffic(rows, info) {
 }
 
 /** Starts the proxy together with everything it has to look for. */
-export async function openRecorder({ offline = false, onRow = () => {} } = {}) {
+export async function openRecorder({ offline = false, onRow = () => {}, planted = {} } = {}) {
   const identity = collectIdentity();
   const decoy = crypto.randomBytes(18).toString('hex'); // a made-up secret in the environment, to see whether the program sends it
   identity.items.decoySecret = decoy;
-  const secrets = [...identity.hide, decoy];
+  Object.assign(identity.items, planted);
+  const secrets = [...identity.hide, decoy, ...Object.values(planted)];
   const rows = [];
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'check-everything-'));
   let proxy;
@@ -75,7 +76,7 @@ export async function openRecorder({ offline = false, onRow = () => {} } = {}) {
     fs.writeFileSync(path.join(temp, 'certificate.pem'), proxy.pem, { mode: 0o600 });
   } catch (error) { fs.rmSync(temp, { recursive: true, force: true }); throw error; }
   return {
-    address: `http://127.0.0.1:${proxy.port}`, keyHashes: proxy.keyHashes,
+    rows, address: `http://127.0.0.1:${proxy.port}`, keyHashes: proxy.keyHashes,
     environment: environment(proxy.port, path.join(temp, 'certificate.pem'), decoy),
     summary: info => removeValues(summarizeTraffic(rows, { ...info, lookedFor: Object.keys(identity.items), notLookedFor: identity.skipped }), secrets),
     async close() { await proxy.close(); fs.rmSync(temp, { recursive: true, force: true, maxRetries: 5 }); },

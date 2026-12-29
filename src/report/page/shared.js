@@ -113,39 +113,28 @@ function openCard(canvas, { title, subtitle, date, link, stamp }) {
   return { colors, width, margin, write, wrap, rule, digits };
 }
 
-/** The result of the whole check. Names only the programs where something was found. */
+/** The result of the whole check: how many at each level, and only the programs where something was found. */
 function drawResult(canvas, card, { date, link }) {
-  const { colors, width, margin, write, wrap, rule, digits } = openCard(canvas, { title: card.title, subtitle: card.subtitle, date: date.slice(0, 10), link, stamp: card.problems.length ? (card.danger ? 'dangerStamp' : 'warningStamp') : null });
-  const [first, ...others] = card.problems;
-  if (others.length) {
-    const shown = card.problems.length > 3 ? card.problems.slice(0, 2) : card.problems;
-    shown.forEach((p, i) => {
-      const name = write(p.name, margin, 326 + i * 74, { px: 50, room: 560 });
-      write(p.text, margin + name + 26, 324 + i * 74, { px: 36, weight: 500, color: colors.soft, room: width - 2 * margin - name - 26 });
-    });
-    if (shown.length < card.problems.length) digits([{ text: `+${card.problems.length - 2}`, px: 54, color: colors.ink }], margin, 474);
-  } else if (first) {
-    write(first.name, margin, 362, { px: 124, room: width - 2 * margin });
-    write(first.text, margin, 456, { px: 56, weight: 600, room: width - 2 * margin });
-  } else {
-    const size = digits([{ text: String(card.number), px: 290, color: colors.red }, { text: `/${card.total}`, px: 120, color: colors.ink, gap: 14 }], margin, 462);
-    const at = margin + size + 50;
-    wrap(card.text, at, card.text.length > 34 ? 350 : 400, { px: 58, room: width - margin - at, step: 78 });
-  }
-  rule(margin, 516, width - 2 * margin);
-  const column = (width - 2 * margin) / (card.cells.length + .5); // the first one holds the longest text
+  const found = card.problems.length > 0;
+  const { colors, width, margin, write, rule, digits } = openCard(canvas, { title: card.title, subtitle: card.subtitle, date: date.slice(0, 10), link, stamp: found ? (card.danger ? 'dangerStamp' : 'warningStamp') : null });
+  const top = found ? 300 : 400;
+  const column = (width - 2 * margin) / 3;
   card.cells.forEach((cell, i) => {
-    const edge = margin + (i ? (i + .5) * column : 0);
-    const left = edge + (i ? 30 : 0);
-    if (i) rule(edge, 540, 136, true);
-    write(String(cell.number), left, 606, { px: 76, color: cell.used ? colors.orange : colors.ink });
-    wrap(cell.text, left, 648, { px: 29, weight: 500, room: (i ? column : column * 1.5) - 50, step: 36, color: colors.soft });
+    const left = margin + i * column + (i ? 36 : 0);
+    if (i) rule(margin + i * column, top, 130, true);
+    const strong = cell.number > 0;
+    const size = digits([{ text: String(cell.number), px: 150, color: strong && cell.level > 1 ? colors.orange : strong ? colors.ink : colors.soft }], left, top + 120);
+    write(cell.text, left + size + 24, top + 112, { px: 46, weight: 600, color: strong ? colors.ink : colors.soft, room: column - size - 90 });
   });
-  if (first) {
-    rule(margin, 704, width - 2 * margin);
-    const size = digits([{ text: `${card.number}/${card.total}`, px: 44, color: colors.ink }], margin, 766);
-    write(card.text, margin + size + 20, 764, { px: 40, weight: 600, room: width - 2 * margin - size - 20 });
-  }
+  if (found) rule(margin, 468, width - 2 * margin);
+  const shown = card.problems.length > 3 ? card.problems.slice(0, 2) : card.problems;
+  shown.forEach((p, i) => {
+    const y = 540 + i * 72;
+    const name = write(p.name, margin, y, { px: 48, room: 560, color: p.level > 1 ? colors.orange : colors.ink });
+    write(p.text, margin + name + 26, y - 2, { px: 34, weight: 500, color: colors.soft, room: width - 2 * margin - name - 26 });
+  });
+  if (shown.length < card.problems.length) digits([{ text: `+${card.problems.length - 2}`, px: 48, color: colors.ink }], margin, 684);
+  write(card.access, margin, 762, { px: 28, weight: 400, color: colors.soft, room: width - 2 * margin });
 }
 
 /** One test of one app: before, and after its switch. */
@@ -168,7 +157,7 @@ function drawTest(canvas, card) {
 /** The data of this computer that was in the messages, in words. */
 function ownData({ found }) {
   const w = words();
-  return [...new Set(found.filter(f => f.what !== 'decoySecret').map(f => w.identity[f.what.replace(/ \d+$/, '')] + (f.form === 'plain' ? '' : ` (${w.live.hashed})`)))];
+  return [...new Set(found.filter(f => !f.what.startsWith('decoy')).map(f => w.identity[f.what.replace(/ \d+$/, '')] + (f.form === 'plain' ? '' : ` (${w.live.hashed})`)))];
 }
 /** What one app sent, who received it, why, and what stops it. `action` is a button of the live page, or nothing. */
 function explainView({ on, off }, switches, action = null) {
@@ -179,6 +168,11 @@ function explainView({ on, off }, switches, action = null) {
   const mine = switches.find(s => s.canApply) || switches[0];
   return el('div', { class: 'explain' },
     recording && el('p', { class: 'alarm' }, x.recording(recording.company)),
+    on.found.some(f => f.what.startsWith('decoy')) && el('p', { class: 'alarm' }, x.sentDecoy),
+    on.openedFiles?.length > 0 && el('p', { class: 'alarm' }, x.opened, ' ', join(on.openedFiles.map(f => x.files[f])), '.'),
+    on.sealed?.length > 0 && el('p', { class: 'alarm' }, x.sealed, ' ', el('bdi', { dir: 'ltr' }, on.sealed.join(', '))),
+    on.askedSystem?.length > 0 && el('p', {}, x.asked, ' ', el('bdi', { dir: 'ltr' }, on.askedSystem.join(', '))),
+    on.openedFiles?.length === 0 && el('p', { class: 'soft' }, x.openedNone),
     kinds.length > 0 && [el('h4', {}, x.kinds), el('ul', {}, kinds.map(k => el('li', {}, el('strong', {}, `${x.kind[k.kind][0]} (${n(k.n)}): `), x.kind[k.kind][1])))],
     el('h4', {}, x.to), el('ul', {}, to.filter(t => t.events || t.bytes).slice(0, 6).map(t => el('li', {}, el('bdi', {}, t.company || t.host), ': ', x.service[t.service], t.events ? ` (${n(t.events)})` : ''))),
     mine?.why && [el('h4', {}, x.why), el('p', {}, keepOrder(mine.why[lang]), ' ', el('a', { href: mine.source, rel: 'noreferrer', target: '_blank' }, w.official))],

@@ -25,7 +25,7 @@ export function explain(result) {
     to.set(key, entry);
   }
   const seen = new Set(result.found.map(f => f.what.replace(/ \d+$/, '')));
-  const looked = [...new Set((result.lookedFor || []).map(l => l.replace(/ \d+$/, '')))].filter(l => l !== 'decoySecret');
+  const looked = [...new Set((result.lookedFor || []).map(l => l.replace(/ \d+$/, '')))].filter(l => !l.startsWith('decoy'));
   // A session recording is a film of the window. Services for that have an address of their own.
   const recording = result.hosts.find(h => h.bytes && RECORDINGS.some(r => r.host.test(h.host) && h.addresses.some(a => r.address.test(a))));
   return {
