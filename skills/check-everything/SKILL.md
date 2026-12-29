@@ -5,7 +5,7 @@ description: See what the apps, AI agents and MCP servers on this computer colle
 
 # Check Everything
 
-Use the `check-everything` MCP tools when they are connected. Otherwise run the command with `--json`: `npx -y github:osama300/check-everything report --json`.
+Use the `check-everything` MCP tools when they are connected. Otherwise run the command with `--json`: `npx -y check-everything report --json`.
 
 | The user asks | MCP tool | Command |
 |---|---|---|

@@ -18,12 +18,12 @@
 
 ## ابدأ
 
-تحتاج إلى [Node.js](https://nodejs.org) بإصدار 18.17 أو أحدث، وإلى git.
+تحتاج إلى [Node.js](https://nodejs.org) بإصدار 18.17 أو أحدث.
 
 <div dir="ltr">
 
 ```
-npx github:osama300/check-everything
+npx check-everything
 ```
 
 </div>
@@ -39,7 +39,7 @@ npx github:osama300/check-everything
 | فحص قصة من الأخبار | `affected` |
 | استعماله داخل وكيلك الذكي | `setup` |
 
-مثلًا: <code dir="ltr">npx github:osama300/check-everything report</code>
+مثلًا: <code dir="ltr">npx check-everything report</code>
 
 ## ما الذي يُعد خطيرًا؟
 
@@ -83,8 +83,8 @@ Visual Studio Code 1.148.0 على macOS، يوم 29 ديسمبر 2026. نسخة 
 <div dir="ltr">
 
 ```
-npx github:osama300/check-everything test "Visual Studio Code" --times 3
-npx github:osama300/check-everything test "Visual Studio Code" --times 3 --off
+npx check-everything test "Visual Studio Code" --times 3
+npx check-everything test "Visual Studio Code" --times 3 --off
 ```
 
 </div>
@@ -99,7 +99,7 @@ npx github:osama300/check-everything test "Visual Studio Code" --times 3 --off
 
 يجد `setup` الوكلاء على جهازك، ويعرض ما سيغيّره، ويسألك، ثم يضيف خادم MCP ومهارة. ولإزالتهما: `setup --remove`
 
-يدعم Claude Code وClaude Desktop وCodex وAntigravity وGemini CLI وCursor وWindsurf وGitHub Copilot وVS Code وOpenCode وGrok Build. وأي وكيل آخر يدعم MCP يستطيع تشغيل <code dir="ltr">npx -y github:osama300/check-everything mcp</code>
+يدعم Claude Code وClaude Desktop وCodex وAntigravity وGemini CLI وCursor وWindsurf وGitHub Copilot وVS Code وOpenCode وGrok Build. وأي وكيل آخر يدعم MCP يستطيع تشغيل <code dir="ltr">npx -y check-everything mcp</code>
 
 ثم اسأله: «أي تطبيقاتي خطير؟» أو «اختبر ماذا يرسل VS Code»
 

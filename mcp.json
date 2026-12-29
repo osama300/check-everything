@@ -6,7 +6,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "github:osama300/check-everything",
+        "check-everything",
         "mcp"
       ]
     }

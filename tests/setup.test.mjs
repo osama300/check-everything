@@ -35,7 +35,7 @@ test('a file that cannot be changed safely is left alone', () => {
 });
 test('npx copies are temporary, so agents get the npx command', () => {
   assert.equal(serverCommand('/home/a/.npm/_npx/1/node_modules/check-everything/src/cli.mjs', 'linux').command, 'npx');
-  for (const system of ['linux', 'win32']) assert.ok(serverCommand('/a/_npx/1/cli.mjs', system).args.includes('github:osama300/check-everything'));
+  for (const system of ['linux', 'win32']) assert.ok(serverCommand('/a/_npx/1/cli.mjs', system).args.includes('check-everything'));
   assert.equal(serverCommand('C:\\a\\_npx\\1\\cli.mjs', 'win32').command, 'cmd');
   assert.equal(serverCommand('/opt/ce/src/cli.mjs').args[1], 'mcp');
   assert.ok(!/Cellar/.test(serverCommand('/opt/ce/src/cli.mjs').command) || !process.env.PATH.includes('homebrew'));

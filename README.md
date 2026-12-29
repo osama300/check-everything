@@ -8,7 +8,7 @@ macOS, Windows and Linux. Free and open source. Nothing is uploaded.
 
 English | [العربية](README.ar.md)
 
-<img src="docs/example-en.png" width="760" alt="Example of the result: 1 very dangerous, 1 dangerous, 1 collects data, with the name of each app and the reason">
+<img src="https://raw.githubusercontent.com/osama300/check-everything/main/docs/example-en.png" width="760" alt="Example of the result: 1 very dangerous, 1 dangerous, 1 collects data, with the name of each app and the reason">
 
 <sub>An example with made-up apps. Yours shows only the apps where something was found.</sub>
 
@@ -16,10 +16,10 @@ English | [العربية](README.ar.md)
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 18.17 or newer, and git.
+You need [Node.js](https://nodejs.org) 18.17 or newer.
 
 ```
-npx github:osama300/check-everything
+npx check-everything
 ```
 
 A page opens on your own computer, with every program you have and which ones are sending right now. No account and no administrator rights.
@@ -33,7 +33,7 @@ A page opens on your own computer, with every program you have and which ones ar
 | Check a story from the news | `affected` |
 | Use it inside your AI agent | `setup` |
 
-For example: `npx github:osama300/check-everything report`
+For example: `npx check-everything report`
 
 ## What counts as dangerous
 
@@ -75,8 +75,8 @@ Visual Studio Code 1.148.0 on macOS, 29 December 2026. A clean copy, 45 seconds,
 | With `telemetry.telemetryLevel` set to `off` | 0 | 0 | 0 |
 
 ```
-npx github:osama300/check-everything test "Visual Studio Code" --times 3
-npx github:osama300/check-everything test "Visual Studio Code" --times 3 --off
+npx check-everything test "Visual Studio Code" --times 3
+npx check-everything test "Visual Studio Code" --times 3 --off
 ```
 
 Microsoft [documents this collection](https://code.visualstudio.com/docs/configure/telemetry) and the switch that stops it.
@@ -89,7 +89,7 @@ Microsoft [documents this collection](https://code.visualstudio.com/docs/configu
 
 `setup` finds the agents on your computer, shows what it would change, asks, and then adds an MCP server and a skill. `setup --remove` takes both out again.
 
-It knows Claude Code, Claude Desktop, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, VS Code, OpenCode and Grok Build. Any other agent that supports MCP can start `npx -y github:osama300/check-everything mcp`.
+It knows Claude Code, Claude Desktop, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, VS Code, OpenCode and Grok Build. Any other agent that supports MCP can start `npx -y check-everything mcp`.
 
 Then ask: *"Which of my apps are dangerous?"* or *"Test what VS Code sends."*
 

@@ -1,8 +1,7 @@
 // Every sentence a person can see, in English and Arabic.
 // This file is also placed inside the report page, so it must not import anything.
-/** The full address, because the name alone would fetch whatever has that name on npm. */
 export const HOME = 'https://github.com/osama300/check-everything';
-export const COMMAND = 'npx github:osama300/check-everything';
+export const COMMAND = 'npx check-everything';
 
 export const WORDS = {
   en: {
