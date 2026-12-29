@@ -95,7 +95,7 @@ function openCard(canvas, { title, subtitle, date, link, stamp }) {
   c.fillRect(0, height - 104, width, 104);
   write('Check Everything', margin, height - 38, { px: 38, weight: 600, color: '#ffffff' });
   c.direction = 'ltr';
-  write(link ? link.replace(/^https?:\/\//, '') : 'npx check-everything', width - margin, height - 38, { px: 40, color: '#ffffff', align: rtl ? 'left' : 'right' });
+  write((link || HOME).replace(/^https?:\/\//, ''), width - margin, height - 38, { px: 40, color: '#ffffff', align: rtl ? 'left' : 'right' });
   c.direction = rtl ? 'rtl' : 'ltr';
   const rule = (at, y, size, down) => { c.fillStyle = colors.line; if (down) c.fillRect(x(at) - 1, y, 3, size); else c.fillRect(rtl ? x(at + size) : at, y, size, 3); };
   /** Latin digits with a slash or an arrow keep their order in both languages. */
@@ -180,7 +180,7 @@ function explainView({ on, off }, switches, action = null) {
     mine && [el('h4', {}, x.fix),
       off && el('p', {}, el('strong', {}, x.tested(n(on.events), n(off.events))), recording && !off.explained.recording ? ` ${x.recordingStopped}` : '', off.events > 0 ? ` ${x.stillSends}` : ''),
       off && ownData(off).length > 0 && el('p', {}, x.stillFound, ' ', join(ownData(off)), '.'),
-      action || (mine.canApply && mine.state !== 'off' && [el('p', {}, x.command), el('code', { class: 'code', dir: 'ltr' }, `npx check-everything off "${mine.programs?.[0] || mine.program}"`)]),
+      action || (mine.canApply && mine.state !== 'off' && [el('p', {}, x.command), el('code', { class: 'code', dir: 'ltr' }, `${COMMAND} off "${mine.programs?.[0] || mine.program}"`)]),
       mine.state === 'off' && el('p', { class: 'off' }, w.isOff),
       mine.keeps && el('p', { class: 'soft' }, keepOrder(mine.keeps[lang]))]);
 }

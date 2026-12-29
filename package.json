@@ -2,6 +2,12 @@
   "name": "check-everything",
   "version": "0.1.0",
   "description": "See what your apps send about you, turn it off, and check that it worked.",
+  "homepage": "https://github.com/osama300/check-everything",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/osama300/check-everything.git"
+  },
+  "bugs": "https://github.com/osama300/check-everything/issues",
   "type": "module",
   "bin": {
     "check-everything": "src/cli.mjs",

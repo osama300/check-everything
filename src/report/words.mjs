@@ -1,5 +1,9 @@
 // Every sentence a person can see, in English and Arabic.
 // This file is also placed inside the report page, so it must not import anything.
+/** The full address, because the name alone would fetch whatever has that name on npm. */
+export const HOME = 'https://github.com/osama300/check-everything';
+export const COMMAND = 'npx github:osama300/check-everything';
+
 export const WORDS = {
   en: {
     dir: 'ltr', other: 'العربية', title: 'What your apps and agents collect about you', comma: ', ',
@@ -226,7 +230,7 @@ export function card(lang, s, problems = [], coverage = null) {
 /** The message people paste in a chat. It holds what the picture holds. */
 export function message(lang, s, link, problems, coverage) {
   const { problems: found, title, subtitle, cells, access } = card(lang, s, problems, coverage);
-  return [`${title}.`, `${subtitle}.`, '', ...cells.map(c => `${c.text}: ${c.number}`), ...(found.length ? ['', ...found.map(p => `${p.name}: ${p.text}.`)] : []), '', `${access}.`, '', lang === 'ar' ? 'افحص جهازك:' : 'Check yours:', link || 'npx check-everything'].join('\n');
+  return [`${title}.`, `${subtitle}.`, '', ...cells.map(c => `${c.text}: ${c.number}`), ...(found.length ? ['', ...found.map(p => `${p.name}: ${p.text}.`)] : []), '', `${access}.`, '', lang === 'ar' ? 'افحص جهازك:' : 'Check yours:', link || HOME].join('\n');
 }
 /** The picture of one test: how much an app sent before anyone touched it, and after its switch. */
 export function testCard(lang, app, on, off, by) {
@@ -242,5 +246,5 @@ export function testMessage(lang, app, on, off, by) {
   if (!on) return '';
   const c = testCard(lang, app, on, off, by);
   const n = x => x.toLocaleString('en');
-  return [lang === 'ar' ? `فتحت ${app} ولم ألمسه.` : `I opened ${app} and did not touch it.`, lang === 'ar' ? `${c.beforeText}: ${n(c.before)}.` : `${n(c.before)} ${c.beforeText}.`, ...(off ? [lang === 'ar' ? `${c.afterText}: ${n(c.after)}.` : `${n(c.after)} ${c.afterText}.`] : []), '', lang === 'ar' ? 'اختبر تطبيقاتك:' : 'Test your own apps:', 'npx check-everything'].join('\n');
+  return [lang === 'ar' ? `فتحت ${app} ولم ألمسه.` : `I opened ${app} and did not touch it.`, lang === 'ar' ? `${c.beforeText}: ${n(c.before)}.` : `${n(c.before)} ${c.beforeText}.`, ...(off ? [lang === 'ar' ? `${c.afterText}: ${n(c.after)}.` : `${n(c.after)} ${c.afterText}.`] : []), '', lang === 'ar' ? 'اختبر تطبيقاتك:' : 'Test your own apps:', HOME].join('\n');
 }

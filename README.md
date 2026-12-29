@@ -1,52 +1,41 @@
+<div align="center">
+
 # Check Everything
 
-**See what your apps send about you. Then turn it off, and check that it worked.**
+**Find the dangerous apps and AI agents on your computer. See what they send about you, and turn it off.**
 
-[العربية](README.ar.md)
+macOS, Windows and Linux. Free and open source. Nothing is uploaded.
 
-```
-npx check-everything
-```
+English | [العربية](README.ar.md)
 
-One command opens a page on your own computer. It lists every program you have and shows live which ones are sending. For macOS, Windows and Linux. Nothing is uploaded, no account, no administrator rights.
+<img src="docs/example-en.png" width="760" alt="Example of the result: 1 very dangerous, 1 dangerous, 1 collects data, with the name of each app and the reason">
 
-## Test an app
+<sub>An example with made-up apps. Yours shows only the apps where something was found.</sub>
 
-Press **Test**. A clean copy of the app opens, with no account and an empty home folder. You touch nothing, and watch what it sends. Then turn off its official switch and test again.
+</div>
 
-One example, measured on macOS on 29 December 2026 with Visual Studio Code 1.148.0, 45 seconds each:
+## Start
 
-| | Round 1 | Round 2 | Round 3 |
-|---|---|---|---|
-| As installed | 803 events | 1,329 events | 1,331 events |
-| With `telemetry.telemetryLevel` set to `off` | 0 | 0 | 0 |
-
-Every event had a field for a device or installation ID. Do not take our word for it:
+You need [Node.js](https://nodejs.org) 18.17 or newer, and git.
 
 ```
-npx check-everything test "Visual Studio Code" --times 3
-npx check-everything test "Visual Studio Code" --times 3 --off
+npx github:osama300/check-everything
 ```
 
-The result also says who received the events, what kind they are, why the company says it collects them, and whether the app sent a recording of its window. To turn it off in your own app and keep using it:
+A page opens on your own computer, with every program you have and which ones are sending right now. No account and no administrator rights.
 
-```
-npx check-everything off "Visual Studio Code"
-```
+| You want to | Add this to the command |
+|---|---|
+| Get the report and the picture | `report` |
+| See what one app sends | `test "Visual Studio Code"` |
+| Turn that off in your app | `off "Visual Studio Code"` |
+| Watch all programs for a day | `watch` |
+| Check a story from the news | `affected` |
+| Use it inside your AI agent | `setup` |
 
-It shows the change, asks you, and keeps a copy of the old settings.
+For example: `npx github:osama300/check-everything report`
 
-You do not need HTTP Toolkit, mitmproxy or any other program. Everything for a test is built in.
-
-Apps built on the Chromium engine can be tested, which includes most editors, chat apps and AI apps. Some refuse to start while they are watched, and the page then says so. For all other programs you see how much they send, not what. The tool can turn the switch off by itself in Visual Studio Code, Antigravity IDE and HyperFrames. For other apps it shows the official steps.
-
-## The report
-
-```
-npx check-everything report
-```
-
-It takes about a minute, and starts with a picture you can share. The picture counts the programs where something was found, at three levels, and names them:
+## What counts as dangerous
 
 | Level | What was found |
 |---|---|
@@ -54,74 +43,60 @@ It takes about a minute, and starts with a picture you can share. The picture co
 | **Dangerous** | It sent a recording of its window, opened planted private files, sent your device ID or a sealed answer about your device, or asked the system for many kinds of details |
 | **Collects data** | It sends usage events with a device or installation ID, or its code gathers many details in one place |
 
-The levels are this tool's own scale. Being able to use the camera or your files is ordinary. It is one line of statistics, and never a danger.
+This is the tool's own scale. It describes what was seen, not what a company intended. Being able to use the camera or your files is ordinary, so it is one line of statistics and never a danger.
 
-Further down, the statistics have a row for each kind of your data: camera, microphone, screen, keyboard, location, contacts, calendar, photos, files, passwords and keys, device identity, and your chats with agents. In each row, a mark for each program, at one of three levels:
+## How it finds them
 
-| Level | Meaning | Where it comes from |
-|---|---|---|
-| **Can** | The program is able to reach this data | Its files, the permissions it asks for, and the permissions you gave it |
-| **Used** | Your computer has a record of the program using it | The system's own record, the agent's own transcripts, or a watch |
-| **Sent** | The data was in what the program sent out | A recording of a terminal program with `record` |
+In December 2026, [LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-control-report) and [WildVariable](https://x.com/WildVariable01) found a hidden device check in Claude Desktop. This tool does the first steps of their work on all your apps, without knowing a name in advance.
 
-"Can" is never shown as proof that something was collected. When only the name of the data is in the files, it is shown in the details and not counted.
+**In the files of every program,** it looks for:
 
-## Hidden checks
+- code that gathers many details about your computer in one place
+- an encrypted file that the app opens by itself
+- the code and the traces of known stories
 
-In December 2026, [LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-control-report) and [WildVariable](https://x.com/WildVariable01) found a hidden device check in Claude Desktop. This tool does the first steps of their work on all your apps, without knowing a name in advance:
+**In a clean copy that it opens and watches for 45 seconds,** with no account and an empty home folder:
 
-1. It opens the app's files, also inside `app.asar`.
-2. It looks for code that gathers many details about your computer in one place.
-3. It looks for an encrypted file that the app opens by itself.
-4. It searches the installed version for the code and the traces of known stories.
+- how many events it sends, to whom, and which of your identifiers are in them
+- whether it opens or sends a made-up SSH key, cloud key, password file or browser logins
+- which system commands it runs to learn about your computer
+- fields with a sealed answer about the device, such as the `device_check_token` in the Claude Desktop story
+- recordings of its window
 
-A test goes on with the next steps, in a clean copy:
+You do not need HTTP Toolkit, mitmproxy or any other program. Apps built on the Chromium engine can be opened this way, which includes most editors, chat apps and AI apps. Some refuse to start while they are watched, and the page then says so.
 
-5. It plants a made-up SSH key, cloud key, password file and browser logins, and sees whether the app opens or sends them.
-6. It lists the system commands the app runs to learn about your computer.
-7. It looks for fields with a sealed answer about the device. That is how the one in Claude Desktop, `device_check_token`, was noticed.
-8. It looks for recordings of the window.
+## An example you can repeat
 
-When something is found, the picture turns red and names the app. An app without a finding is never on the picture. It cannot open the encrypted file. The researchers needed a key from the company's server for that.
+Visual Studio Code 1.148.0 on macOS, 29 December 2026. A clean copy, 45 seconds, nobody touched it:
 
-## More questions
-
-**What do they do all day?** Runs in the background for 24 hours, then tells you which programs were active, how much each one sent, how much of that while you were away, and which used the camera, microphone or location.
-```
-npx check-everything watch
-npx check-everything watch report
-```
-
-**How do I stop it?** Shows the official switches of the programs you have, with steps and a link to the page of each company. It changes a setting only with `off "<app>"`, after you agree.
-```
-npx check-everything off
-```
-
-**Did the story in the news affect me?** Looks for the traces of known stories, names the files, and shows what the company says about it. The first one is the device check in Claude Desktop in December 2026.
-```
-npx check-everything affected
-```
-
-To go deeper into one terminal program, record it. It looks for your own serial number, machine ID, user name, email and folder paths in the program's traffic, as plain text or as a hash.
-```
-npx check-everything record -- codex
-```
-
-## Use it inside your agent
+| | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|
+| As installed | 803 events | 1,329 events | 1,331 events |
+| With `telemetry.telemetryLevel` set to `off` | 0 | 0 | 0 |
 
 ```
-npx check-everything setup
+npx github:osama300/check-everything test "Visual Studio Code" --times 3
+npx github:osama300/check-everything test "Visual Studio Code" --times 3 --off
 ```
 
-It finds the agents on your computer, shows what it would change, asks, keeps a copy of each file, and then adds an MCP server and a skill. `setup --remove` takes both out again.
+Microsoft [documents this collection](https://code.visualstudio.com/docs/configure/telemetry) and the switch that stops it.
 
-Claude Code, Claude Desktop, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, VS Code, OpenCode and Grok Build. Any other agent that supports MCP can start `npx -y check-everything mcp`.
+## Turn it off and keep the app
 
-Then ask: *"Which apps used my microphone today?"*, *"Test what VS Code sends"* or *"What do people report about this app?"*
+`off "<app>"` uses the maker's own switch. It shows the change, asks you, and keeps a copy of the old settings. This works for Visual Studio Code, Antigravity IDE and HyperFrames. For other programs, `off` alone shows the official steps with a link to the page of each company.
 
-What your agent reads reaches the company behind its model. To keep the result to yourself, run the command in a terminal instead.
+## Inside your AI agent
 
-## What differs between systems
+`setup` finds the agents on your computer, shows what it would change, asks, and then adds an MCP server and a skill. `setup --remove` takes both out again.
+
+It knows Claude Code, Claude Desktop, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, VS Code, OpenCode and Grok Build. Any other agent that supports MCP can start `npx -y github:osama300/check-everything mcp`.
+
+Then ask: *"Which of my apps are dangerous?"* or *"Test what VS Code sends."*
+
+What your agent reads reaches the company behind its model. To keep the result to yourself, run the command in a terminal.
+
+<details>
+<summary><b>What works on each system</b></summary>
 
 | | macOS | Windows | Linux |
 |---|---|---|---|
@@ -130,16 +105,35 @@ What your agent reads reaches the company behind its model. To keep the result t
 | Use in the last 24 hours | Camera, microphone, location | Latest use of each | No record exists, use `watch` |
 | Bytes sent by each program | Yes | Windows' own estimate, where available | Yes, TCP only |
 
-[LIMITS.md](LIMITS.md) lists what this tool cannot see. Please read it before you draw a conclusion about a company.
+</details>
+
+<details>
+<summary><b>What the statistics mean</b></summary>
+
+The end of the report counts, for each kind of your data, the programs at one of three levels:
+
+| Level | Meaning | Where it comes from |
+|---|---|---|
+| **Can** | The program is able to reach this data | Its files, the permissions it asks for, and the permissions you gave it |
+| **Used** | Your computer has a record of the program using it | The system's own record, the agent's own transcripts, or a watch |
+| **Sent** | The data was in what the program sent out | A recording of a terminal program with `record -- <command>` |
+
+"Can" is never shown as proof that something was collected.
+
+</details>
+
+## Before you judge a company
+
+"Not found" does not mean safe, and a finding is not proof of bad intentions. [LIMITS.md](LIMITS.md) lists what this tool cannot see.
 
 ## Why trust it
 
-You should not have to. The code is short, has no dependencies, and connects to nothing by itself. Only `test` and `record` pass on the requests of the program you chose, to the servers it chose. The live page can be opened from your computer only. Read `src/`, or have your agent read it, before you run it. The pages it makes cannot load anything from the internet.
+You should not have to. The code has no dependencies and connects to nothing by itself. Only `test` and `record` pass on the requests of the program you chose, to the servers it chose. Read `src/`, or have your agent read it, before you run it. [SECURITY.md](SECURITY.md) says what it reads, writes and runs.
 
-This tool was built with the help of Claude, which is made by Anthropic, one of the companies whose apps it checks. All companies go through the same rules in [`rules/data.json`](rules/data.json).
+This tool was built with the help of Claude, which is made by Anthropic, one of the companies whose apps it checks. All companies go through the same rules in [`rules/`](rules).
 
 ## Help
 
-The most useful contributions are a new story in [`checks/`](checks) (a data file, no code), an official switch in [`rules/stop.json`](rules/stop.json), a new name in [`rules/data.json`](rules/data.json) with a planted test, and test results from Windows and Linux.
+Most useful: a new story in [`checks/`](checks), an official switch in [`rules/stop.json`](rules/stop.json), and results from Windows and Linux. The first two are data files, so no code is needed.
 
-MIT licence.
+[MIT licence](LICENSE)

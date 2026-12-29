@@ -7,6 +7,7 @@ import { dataDir, exists, parseJson, readText, realPath, tidy, which } from '../
 import { CLIENTS, SKILL_FOLDERS, isInstalled } from './clients.mjs';
 
 const NAME = 'check-everything';
+const SOURCE = 'github:osama300/check-everything'; // the name alone would fetch whatever has that name on npm
 const SKILL = fileURLToPath(new URL('../../skills/check-everything', import.meta.url));
 const CLI = fileURLToPath(new URL('../cli.mjs', import.meta.url));
 
@@ -16,7 +17,7 @@ const nodeProgram = () => { const node = which('node'); return node && realPath(
 /** A copy started with npx lives in a cache that is emptied later, so agents then get the npx command instead of a file path. */
 export function serverCommand(cli = CLI, system = process.platform) {
   if (!/[\\/]_npx[\\/]/.test(cli)) return { command: nodeProgram(), args: [cli, 'mcp'] };
-  return system === 'win32' ? { command: 'cmd', args: ['/c', 'npx', '-y', NAME, 'mcp'] } : { command: 'npx', args: ['-y', NAME, 'mcp'] };
+  return system === 'win32' ? { command: 'cmd', args: ['/c', 'npx', '-y', SOURCE, 'mcp'] } : { command: 'npx', args: ['-y', SOURCE, 'mcp'] };
 }
 
 const tomlSection = new RegExp(`(?:^|\\n)\\[mcp_servers\\.(?:"${NAME}"|${NAME})\\]\\n(?:(?!\\[)[^\\n]*(?:\\n|$))*`);
