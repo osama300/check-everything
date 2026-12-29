@@ -98,6 +98,9 @@ async function copyText(text, status) {
 
 // ---------- how to stop it ----------
 
+/** Keeps paths, commands and menu names in their own order inside Arabic text. */
+const keepOrder = text => (lang === 'ar' ? text.replace(/[~/"[A-Za-z][^\u0600-\u06FF\u200e\u200f،؛]*[A-Za-z0-9"\]/)+]/g, '\u2066$&\u2069') : text);
+
 function stopSection({ switches, settings }) {
   const w = words();
   const names = list => join(list.map(n => `\u2068${n}\u2069`));
@@ -105,8 +108,8 @@ function stopSection({ switches, settings }) {
     settings.length > 0 && [el('h3', { class: 'kind' }, w.stopPermissions), el('p', { class: 'note' }, w.stopPermissionsNote),
       settings.map(s => el('div', { class: 'settings' }, el('strong', {}, w.data[s.data][0]), el('span', { class: 'who' }, names(s.programs)), el('a', { href: s.link, title: s.place }, w.openSettings)))],
     el('h3', { class: 'kind' }, w.stopSwitches), el('p', { class: 'note' }, switches.length ? w.stopSwitchesNote : w.noSwitches),
-    switches.map(s => el('details', { class: 'switch' }, el('summary', {}, el('strong', {}, el('bdi', {}, s.program)), el('span', { class: 'soft' }, s.stops[lang]), s.state === 'off' && el('span', { class: 'off' }, w.isOff)),
-      el('div', { class: 'body' }, el('ol', {}, s.steps[lang].map(step => el('li', {}, step))), s.keeps && el('p', { class: 'soft' }, `${w.keeps}: ${s.keeps[lang]}`), el('p', {}, el('a', { href: s.source, rel: 'noreferrer', target: '_blank' }, w.official), ' ', el('bdi', { class: 'soft' }, s.checked))))));
+    switches.map(s => el('details', { class: 'switch' }, el('summary', {}, el('strong', {}, el('bdi', {}, s.program)), el('span', { class: 'soft' }, keepOrder(s.stops[lang])), s.state === 'off' && el('span', { class: 'off' }, w.isOff)),
+      el('div', { class: 'body' }, el('ol', {}, s.steps[lang].map(step => el('li', {}, keepOrder(step)))), s.keeps && el('p', { class: 'soft' }, `${w.keeps}: ${keepOrder(s.keeps[lang])}`), el('p', {}, el('a', { href: s.source, rel: 'noreferrer', target: '_blank' }, w.official), ' ', el('bdi', { class: 'soft' }, s.checked))))));
 }
 
 // ---------- the watch ----------
