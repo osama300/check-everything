@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-claude-desktop-device-check",
+  "published": "2026-12-27",
+  "app": { "name": "Claude Desktop", "mac": ["/Applications/Claude.app/Contents/Info.plist", "~/Applications/Claude.app/Contents/Info.plist"], "deb": "claude-desktop" },
+  "title": { "en": "Device check in Claude Desktop (December 2026)", "ar": "فحص الأجهزة في Claude Desktop (ديسمبر 2026)" },
+  "summary": {
+    "en": "Researchers found a module in Claude Desktop that collected details about the computer, such as device identifiers and hardware. They called it Umber Finch.",
+    "ar": "وجد باحثون في Claude Desktop جزءًا يجمع تفاصيل عن الجهاز، مثل معرّفاته ومواصفاته. سمّوه Umber Finch."
+  },
+  "company": {
+    "en": "Anthropic says it was a test against fake accounts that ran from December 15 to 27, reached fewer than 10% of Free, Pro, Max and Ultra accounts using the app, did not read chats, and is now off. It also says the code was broader than the test required, and that the data is being deleted.",
+    "ar": "تقول Anthropic إنه اختبار لكشف الحسابات المزيفة، عمل من 15 إلى 27 ديسمبر، وشمل أقل من 10% من حسابات Free وPro وMax وUltra التي تستعمل التطبيق، ولم يقرأ المحادثات، وتوقّف الآن. وتقول أيضًا إن الشيفرة كانت أوسع مما يحتاجه الاختبار، وإن البيانات تُحذف."
+  },
+  "sources": ["https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude", "https://objective-see.org/blog/blog_0x8B.html", "https://github.com/LayoutXML/Umber-Finch-check"],
+  "folders": { "darwin": ["~/Library/Application Support/Claude"], "win32": ["%LOCALAPPDATA%/Claude-Data", "%APPDATA%/Claude"], "linux": ["~/.config/Claude"] },
+  "traces": [
+    { "id": "report-accepted", "file": "umber-finch-3.json", "strength": "ran" },
+    { "id": "key-received", "file": "umber-finch-2.json", "strength": "started" },
+    { "id": "asked-server", "file": "umber-finch.json", "strength": "started" }
+  ],
+  "traceMeaning": {
+    "report-accepted": { "en": "According to the researcher, this file is written after the server accepts a report.", "ar": "يقول الباحث إن هذا الملف يُكتب بعد أن يقبل الخادم تقريرًا." },
+    "key-received": { "en": "According to the researcher, the server answered and the check moved to its next step. It does not show that a report was sent.", "ar": "يقول الباحث إن الخادم ردّ وانتقل الفحص إلى الخطوة التالية. لا يثبت هذا أن تقريرًا أُرسل." },
+    "asked-server": { "en": "The app asked the server for permission to run the check. Anthropic says this file does not mean that the check ran or that data was collected.", "ar": "طلب التطبيق من الخادم الإذن بتشغيل الفحص. تقول Anthropic إن هذا الملف لا يعني أن الفحص عمل أو أن بيانات جُمعت." }
+  },
+  "versions": {
+    "affected": [{ "from": "19.28495.0", "to": "19.28495.99999" }, { "from": "19.39161.0", "to": "19.39161.7" }, { "from": "19.56994.0", "to": "19.56994.99999" }, { "from": "20.3155.0", "to": "20.3155.1" }, { "from": "20.5529.0", "to": "20.5529.0" }],
+    "note": "20.5529.0 for Windows was reported by a user in issue 7 of LayoutXML/Umber-Finch-check and is not confirmed by Anthropic."
+  },
+  "advice": { "en": "Update Claude Desktop to the newest version.", "ar": "حدّث Claude Desktop إلى أحدث إصدار." },
+  "limits": { "en": "Finding no trace is not proof that nothing happened, because these files can be removed.", "ar": "عدم وجود أثر لا يثبت أن شيئًا لم يحدث، لأن هذه الملفات قد تُحذف." }
+}

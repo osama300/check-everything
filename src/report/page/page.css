@@ -1,0 +1,86 @@
+:root {
+  --ink: #0f2742; --soft: #4d6379; --ground: #ffffff; --panel: #edf2f6; --line: #d3dde6;
+  --can: #2f7fc4; --used: #ef7a1a; --sent: #a3123f; --can-text: #1d5f99; --used-text: #a84a05; --sent-text: #a3123f;
+  color-scheme: light;
+  font-family: "IBM Plex Sans Arabic", "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--ground); color: var(--ink); font-size: 1rem; line-height: 1.75; }
+main { max-inline-size: 66rem; margin-inline: auto; padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 4rem; }
+h1, h2, h3, p, ul { margin: 0; }
+button, input { font: inherit; color: inherit; }
+summary { cursor: pointer; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+:focus-visible { outline: 3px solid var(--can); outline-offset: 2px; }
+bdi, .code { unicode-bidi: isolate; }
+
+.top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; color: var(--soft); font-size: .925rem; }
+.top button { background: none; border: 0; padding: .5rem; cursor: pointer; text-decoration: underline; text-underline-offset: .3em; }
+h1 { font-size: clamp(1.6rem, 4.6vw, 2.75rem); font-weight: 700; line-height: 1.5; margin-block: 1.5rem .5rem; text-wrap: balance; }
+h1 span { display: block; }
+h2 { font-size: 1.3rem; line-height: 1.6; margin-block-end: .5rem; }
+h2 small { font-weight: 400; color: var(--soft); font-size: 1rem; margin-inline-start: .4rem; }
+section { margin-block-start: 2.75rem; }
+.soft { color: var(--soft); }
+.note { color: var(--soft); max-inline-size: 65ch; }
+
+/* The tally: one mark for each program that reaches a kind of data. */
+.key { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-block: 1.5rem .75rem; }
+.key span { display: inline-flex; align-items: center; gap: .5rem; }
+.mark { display: inline-block; flex: none; inline-size: .8rem; block-size: .8rem; border: 2px solid var(--can); border-radius: 50%; }
+.mark.used { background: var(--used); border-color: var(--used); }
+.mark.sent { background: var(--sent); border-color: var(--sent); border-radius: 2px; }
+.mark.none { border-color: var(--line); }
+.tally { background: var(--panel); margin-inline: calc(clamp(1rem, 4vw, 2.5rem) * -1); padding: .5rem clamp(1rem, 4vw, 2.5rem); }
+.tally .row { display: grid; grid-template-columns: 12rem minmax(0, 1fr) auto; gap: .25rem 1.25rem; align-items: center; padding-block: .7rem; }
+.tally .row + .row, .tally details + details { border-block-start: 1px solid var(--line); }
+.tally strong { font-weight: 600; }
+.marks { display: flex; flex-wrap: wrap; gap: .3rem; }
+.count { font-variant-numeric: tabular-nums; color: var(--soft); }
+.tally .inside { padding-block: 0 1.25rem; }
+.names { columns: 15rem; padding: 0; margin-block-start: .5rem; list-style: none; }
+.names li { display: flex; align-items: center; gap: .5rem; break-inside: avoid; }
+.names button { background: none; border: 0; padding: .3rem 0; cursor: pointer; text-align: start; text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: .3em; }
+
+input[type="search"] { inline-size: 100%; padding: .7rem .9rem; border: 1px solid var(--soft); border-radius: 6px; background: var(--ground); }
+h3.kind { font-size: 1.05rem; margin-block: 1.5rem .25rem; }
+.item { border-block-end: 1px solid var(--line); }
+.item > summary { display: grid; grid-template-columns: .8rem minmax(0, 1fr) minmax(0, 1.4fr); gap: .25rem .75rem; align-items: center; padding-block: .7rem; }
+.item > summary:hover { background: var(--panel); }
+.name { font-weight: 600; overflow-wrap: anywhere; }
+.name small { font-weight: 400; color: var(--soft); margin-inline-start: .4rem; }
+.tags { color: var(--soft); font-size: .925rem; }
+.body { padding-block: .25rem 1.5rem; padding-inline-start: 1.55rem; display: grid; gap: 1rem; max-inline-size: 75ch; }
+.body h4 { margin: 0; font-size: 1rem; }
+.can { color: var(--can-text); } .used { color: var(--used-text); } .sent { color: var(--sent-text); }
+.code { display: block; direction: ltr; text-align: left; /* rtl-ok: file paths and code always read left to right */ font: .85rem/1.6 ui-monospace, Menlo, Consolas, monospace; background: var(--panel); padding: .6rem .75rem; margin-block-start: .4rem; white-space: pre-wrap; overflow-wrap: anywhere; border-radius: 4px; }
+
+.hours { display: block; inline-size: 100%; block-size: auto; margin-block: 1rem; }
+.scroll { overflow-x: auto; }
+table { inline-size: 100%; border-collapse: collapse; }
+th, td { text-align: start; padding: .55rem .75rem .55rem 0; border-block-end: 1px solid var(--line); font-variant-numeric: tabular-nums; white-space: nowrap; }
+[dir="rtl"] th, [dir="rtl"] td { padding: .55rem 0 .55rem .75rem; }
+tbody th { font-weight: 600; white-space: normal; overflow-wrap: anywhere; }
+thead th { color: var(--soft); font-weight: 400; }
+
+.story { border-inline-start: 4px solid var(--line); padding-inline-start: 1.1rem; display: grid; gap: .6rem; max-inline-size: 75ch; }
+.story + .story { margin-block-start: 1.5rem; }
+.story.ran, .story.started { border-color: var(--sent); } .story.version { border-color: var(--used); }
+.story a { color: var(--can-text); overflow-wrap: anywhere; }
+
+.share { display: grid; grid-template-columns: minmax(0, 18rem) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.share canvas { inline-size: 100%; block-size: auto; border: 1px solid var(--line); }
+.share pre { font: inherit; white-space: pre-wrap; margin: 0; user-select: all; }
+.actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-block: 1rem; }
+.actions button { background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: .55rem 1.1rem; cursor: pointer; font-weight: 600; }
+.actions button + button { background: none; color: var(--ink); }
+.limits ul { padding-inline-start: 1.25rem; color: var(--soft); max-inline-size: 75ch; }
+
+@media (max-width: 40rem) {
+  .tally .row { grid-template-columns: minmax(0, 1fr) auto; }
+  .tally .marks { grid-column: 1 / -1; grid-row: 2; }
+  .item > summary { grid-template-columns: .8rem minmax(0, 1fr); }
+  .item .tags { grid-column: 2; }
+  .share { grid-template-columns: 1fr; }
+}
+@media print { .actions, input, .top button { display: none; } }

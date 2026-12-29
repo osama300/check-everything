@@ -1,0 +1,12 @@
+{
+  "name": "check-everything",
+  "version": "0.1.0",
+  "description": "See what your apps and AI agents collect about you.",
+  "type": "module",
+  "bin": { "check-everything": "src/cli.mjs", "cea": "src/cli.mjs" },
+  "files": ["src", "rules", "checks", "skills", "README.ar.md", "LIMITS.md", "SECURITY.md"],
+  "scripts": { "test": "node --test tests/*.test.mjs" },
+  "engines": { "node": ">=18.17" },
+  "keywords": ["privacy", "ai-agents", "mcp", "mcp-server", "agent-skills", "claude-code", "codex", "antigravity", "telemetry", "macos", "windows", "linux"],
+  "license": "MIT"
+}

@@ -1,0 +1,13 @@
+{
+  "name": "check-everything",
+  "owner": {
+    "name": "Check Everything"
+  },
+  "plugins": [
+    {
+      "name": "check-everything",
+      "source": "./",
+      "description": "See what your apps and AI agents collect about you."
+    }
+  ]
+}

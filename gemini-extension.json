@@ -1,0 +1,15 @@
+{
+  "name": "check-everything",
+  "version": "0.1.0",
+  "description": "See what your apps and AI agents collect about you.",
+  "mcpServers": {
+    "check-everything": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "check-everything",
+        "mcp"
+      ]
+    }
+  }
+}

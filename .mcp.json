@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "check-everything": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "check-everything",
+        "mcp"
+      ]
+    }
+  }
+}

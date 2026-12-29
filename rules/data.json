@@ -1,0 +1,13 @@
+{
+  "about": "Names that appear in a program's files when it can reach a kind of personal data. Add a planted case in tests/inspect.test.mjs with every new name.",
+  "rules": [
+    {
+      "data": "device",
+      "patterns": ["MachineGuid", "IOPlatformUUID", "IOPlatformSerialNumber", "/etc/machine-id", "/var/lib/dbus/machine-id", "Win32_(?:BIOS|BaseBoard|ComputerSystemProduct|DiskDrive)", "/sys/class/dmi/id", "GetSystemFirmwareTable", "AntiVirusProduct", "MSFT_MpComputerStatus", "Win32_EncryptableVolume"]
+    },
+    { "data": "keyboard", "patterns": ["GetAsyncKeyState", "SetWindowsHookEx", "CGEventTapCreate", "CGEventSourceCounterForEventType"] },
+    { "data": "screen", "patterns": ["desktopCapturer", "CGWindowListCreateImage", "SCScreenshotManager", "SCStreamConfiguration", "GraphicsCaptureSession"] },
+    { "data": "keys", "patterns": ["\\.aws/credentials", "\\.ssh/id_(?:rsa|ed25519)", "\\.kube/config", "\\.docker/config\\.json"] }
+  ],
+  "readsNearby": "(?:exec(?:File|Async|Sync)?|spawn(?:Sync)?|readFile(?:Sync)?|RegGetValue|RegQueryValueEx|QUERY\\s+HKEY|reg(?:\\.exe)?\\s+query|ioreg\\s+-|Get-(?:CimInstance|WmiObject|ItemProperty)|ExecQuery|SELECT\\s+[\\w*, ]+\\s+FROM|openSync)\\b"
+}
