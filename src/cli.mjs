@@ -93,7 +93,8 @@ const commands = {
     const { latestWatch } = await import('./watch/index.mjs');
     const { saveReport } = await import('./report/index.mjs');
     const progress = (done, total) => { if (process.stderr.isTTY) process.stderr.write(`\r${words.reading}: ${done}/${total} `); };
-    const result = { ...await collect({ onProgress: progress }), affected: runAllChecks(), watch: latestWatch() };
+    const found = await collect({ onProgress: progress });
+    const result = { ...found, affected: runAllChecks(found.items), watch: latestWatch() };
     if (process.stderr.isTTY) process.stderr.write('\r\x1b[K');
     if (options.json) { say(JSON.stringify(result)); return; }
     const saved = saveReport(result, lang);
@@ -134,8 +135,8 @@ const commands = {
     const results = runAllChecks();
     if (options.json) { say(JSON.stringify(results)); return; }
     const w = WORDS[lang];
-    for (const { result, version, traces, check } of results) {
-      say('', check.title[lang], `  ${w.story[result]}.${version ? ` ${w.yourVersion}: ${version}` : ''}`, ...traces.flatMap(t => [`  ${t.file}`, `    ${check.traceMeaning[t.id][lang]}`]), `  ${check.limits[lang]}`, `  ${w.company}: ${check.company[lang]}`, `  ${w.sources}:`, ...check.sources.map(s => `    ${s}`), '');
+    for (const { result, version, traces, code, check } of results) {
+      say('', check.title[lang], `  ${w.story[result]}.${version ? ` ${w.yourVersion}: ${version}` : ''}`, ...(code ? [`  ${w.codeFound}: ${code.name}  (${code.file})`] : []), ...traces.flatMap(t => [`  ${t.file}`, `    ${check.traceMeaning[t.id][lang]}`]), `  ${check.limits[lang]}`, `  ${w.company}: ${check.company[lang]}`, `  ${w.sources}:`, ...check.sources.map(s => `    ${s}`), '');
     }
   },
 

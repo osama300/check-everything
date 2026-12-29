@@ -9,6 +9,12 @@
 - Reading files or the clipboard usually leaves no record, so such use is missing.
 - Traffic is encrypted. A watch shows how much was sent and to how many servers, never what.
 
+**Hidden checks**
+- Only code written in JavaScript is searched for gathered details. An app in another language can do the same without being found.
+- The limit of 9 kinds of detail comes from one computer, where ordinary crash reports gathered 4 to 6. An app can have a good reason to gather more.
+- The signs show what the code is able to do. They do not show that it ran, or what was sent.
+- Names of known stories can be changed by the company in a later version.
+
 **A test of an app**
 - It covers 45 seconds of a clean copy without an account. The app you use every day has extensions, an account and your work, and sends other things too.
 - The number changes from one run to the next. Repeat a test before you publish a number.

@@ -8,6 +8,11 @@ import { inspectMany } from '../src/inspect/pool.mjs';
 import { filesRead, isKeyFile } from '../src/inspect/agents.mjs';
 import { readTomlServers, remoteHost } from '../src/inspect/servers.mjs';
 import { addEvidence, addRecordings, finish, summarize } from '../src/inspect/collect.mjs';
+import { gathered, looksEncrypted } from '../src/inspect/hidden.mjs';
+import { runCheck, loadChecks } from '../src/affected/index.mjs';
+import { card, message } from '../src/report/words.mjs';
+import { randomBytes } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
 import { redact } from '../src/lib/redact.mjs';
 import { parseJson } from '../src/lib/system.mjs';
 
@@ -26,7 +31,7 @@ function asar(files) {
   const padded = Math.ceil(json.length / 4) * 4;
   const head = Buffer.alloc(16);
   head.writeUInt32LE(4, 0); head.writeUInt32LE(padded + 8, 4); head.writeUInt32LE(padded + 4, 8); head.writeUInt32LE(json.length, 12);
-  return Buffer.concat([head, json, Buffer.alloc(padded - json.length), Buffer.from(Object.values(files).join(''))]);
+  return Buffer.concat([head, json, Buffer.alloc(padded - json.length), ...Object.values(files).map(f => Buffer.from(f))]);
 }
 
 test('finds code that reads the device identity, in plain files, archives and Windows programs', () => {
@@ -87,3 +92,43 @@ test('secrets are hidden in evidence', () => {
   for (const secret of ['abcdef123456', 'me:pw', 'abcdefghijklmnopqrst', os.homedir()]) assert.ok(!out.includes(secret), secret);
 });
 test('settings files with comments', () => assert.deepEqual(parseJson('{ // note\n "a": "http://x//y", /* b */ "c": [1,2,], }'), { a: 'http://x//y', c: [1, 2] }));
+
+// The shape of the code that Patrick Wardle published from the affected version of Claude Desktop.
+const COLLECTS = 'var D={d1:()=>/^[\\d.]+/.exec(process.getSystemVersion())?.[0],d3:()=>process.arch,d4:()=>r.app.runningUnderARM64Translation??!1,d6:()=>s.default.cpus().length,d7:()=>Math.round(s.default.totalmem()/2**20),d8:()=>r.app.getGPUInfo("basic"),d12:()=>r.screen.getPrimaryDisplay().colorDepth,d13:()=>Math.floor(s.default.uptime()/60),d18:()=>r.app.getSystemLocale(),d21:()=>Intl.DateTimeFormat().resolvedOptions().timeZone,d22:()=>r.powerMonitor.isOnBatteryPower(),d23:()=>r.powerMonitor.getSystemIdleTime()};';
+const OPENS = 'const p=join(resources,"quiet-bird.bin");const k=createDecipheriv("aes-256-gcm",key,iv);';
+const CRASH_REPORT = 'let e={os:v.release(),boot:v.uptime(),memory:v.totalmem(),cpu:v.cpus(),name:v.hostname(),screen:s.getPrimaryDisplay()};';
+const locked = randomBytes(60_000);
+
+test('a hidden check is found without knowing its name', () => {
+  const look = (name, files) => inspectCode(program(name, { 'app.asar': asar(files) })).hidden;
+  const both = look('hidden-both', { 'index.js': COLLECTS, 'worker.js': OPENS, 'quiet-bird.bin': locked });
+  assert.equal(both.level, 'danger');
+  assert.ok(both.details.length >= 9);
+  assert.deepEqual(both.locked, ['app.asar/quiet-bird.bin']);
+  assert.equal(look('hidden-code', { 'index.js': COLLECTS }).level, 'warning');
+  assert.equal(look('hidden-file', { 'worker.js': OPENS, 'quiet-bird.bin': locked }).level, 'note');
+  assert.equal(look('ordinary', { 'index.js': CRASH_REPORT, 'data.bin': gzipSync(randomBytes(40_000)) }), null);
+  assert.equal(look('apart', { 'index.js': COLLECTS.replaceAll(',d', ',' + ' '.repeat(3000) + 'd') }), null);
+});
+test('compressed and known formats do not count as encrypted', () => {
+  assert.ok(looksEncrypted('a.bin', locked));
+  assert.ok(!looksEncrypted('a.bin', gzipSync(locked)));
+  assert.ok(!looksEncrypted('a.docx', locked));
+  assert.ok(!looksEncrypted('a.bin', Buffer.alloc(60_000, 'text ')));
+  assert.ok(gathered(CRASH_REPORT).length < 9);
+});
+test('the code of a known story in the installed app turns the picture into a warning', () => {
+  const check = loadChecks().find(c => c.id === '2026-12-claude-desktop-device-check');
+  const { stories } = inspectCode(program('story', { 'app.asar': asar({ 'index.js': 'open("umber-finch.bin")' }) }));
+  const quiet = { ...check, folders: {} };
+  const found = runCheck(quiet, { code: stories[check.id], version: '1.0' });
+  assert.equal(found.result, 'code');
+  assert.equal(runCheck(quiet, { version: '1.0' }).result, 'nothing-found');
+  const summary = { levels: { can: 1, used: 0, sent: 0 }, data: [], sensors: { used: 0 }, hidden: { danger: 0 }, total: 2 };
+  for (const lang of ['ar', 'en']) {
+    assert.equal(card(lang, summary, [found]).danger.name, 'Claude Desktop');
+    assert.match(message(lang, summary, null, [found]), /Claude Desktop/);
+    assert.equal(card(lang, summary, [{ id: check.id, result: 'nothing-found' }]).danger, null);
+    assert.ok(card(lang, { ...summary, hidden: { danger: 1 } }, []).danger);
+  }
+});

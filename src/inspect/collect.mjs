@@ -26,7 +26,7 @@ export function addEvidence(item, data, level, evidence) {
 
 function addCode(item, result) {
   if (result.error) { item.error = result.error; return; }
-  Object.assign(item, { bytes: result.bytes, unseen: result.unseen });
+  Object.assign(item, { bytes: result.bytes, unseen: result.unseen, hidden: result.hidden, stories: result.stories });
   for (const [data, names] of Object.entries(result.findings)) {
     const [first] = Object.values(names).sort((a, b) => (b.grade === 'reads') - (a.grade === 'reads'));
     addEvidence(item, data, first.grade === 'reads' ? 'can' : 'named', { source: 'code', names: Object.keys(names), grade: first.grade, file: first.file, text: first.evidence });
@@ -146,5 +146,6 @@ export function summarize(items, now = Date.now()) {
   }).filter(d => d.can);
   const kinds = kind => items.filter(i => kind.includes(i.kind)).length;
   const sensors = { used: items.filter(i => usedSensor(i, now - DAY)).length, can: items.filter(i => SENSORS.some(type => rank(i.data[type]?.level || 'none') >= rank('can'))).length };
-  return { levels, data, sensors, total: items.length, apps: kinds(['app', 'program']), agents: kinds(['agent']), servers: kinds(['server']) };
+  const hidden = level => items.filter(i => i.hidden?.level === level).length;
+  return { levels, data, sensors, hidden: { danger: hidden('danger'), warning: hidden('warning') }, total: items.length, apps: kinds(['app', 'program']), agents: kinds(['agent']), servers: kinds(['server']) };
 }

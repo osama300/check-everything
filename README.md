@@ -46,6 +46,17 @@ It takes about a minute, and starts with a picture you can share. Below it is a 
 
 "Can" is never shown as proof that something was collected. When only the name of the data is in the files, it is shown in the details and not counted.
 
+## Hidden checks
+
+In December 2026, [LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-control-report) and [WildVariable](https://x.com/WildVariable01) found a hidden device check in Claude Desktop. This tool does the first steps of their work on all your apps, without knowing a name in advance:
+
+1. It opens the app's files, also inside `app.asar`.
+2. It looks for code that gathers many details about your computer in one place.
+3. It looks for an encrypted file that the app opens by itself.
+4. It searches the installed version for the code and the traces of known stories.
+
+When it finds a known story, or signs 2 and 3 together, the picture turns red. It cannot open the encrypted file. The researchers needed a key from the company's server for that.
+
 ## More questions
 
 **What do they do all day?** Runs in the background for 24 hours, then tells you which programs were active, how much each one sent, how much of that while you were away, and which used the camera, microphone or location.

@@ -66,7 +66,7 @@ thead th { color: var(--soft); font-weight: 400; }
 
 .story { border-inline-start: 4px solid var(--line); padding-inline-start: 1.1rem; display: grid; gap: .6rem; max-inline-size: 75ch; }
 .story + .story { margin-block-start: 1.5rem; }
-.story.ran, .story.started { border-color: var(--sent); } .story.version { border-color: var(--used); }
+.story.ran, .story.started, .story.code, .story.danger { border-color: var(--sent); } .story.version, .story.warning { border-color: var(--used); }
 .story a { color: var(--can-text); overflow-wrap: anywhere; }
 
 .settings { display: grid; grid-template-columns: 9rem minmax(0, 1fr) auto; gap: .25rem 1.25rem; align-items: baseline; padding-block: .7rem; border-block-end: 1px solid var(--line); }

@@ -1,0 +1,27 @@
+{
+  "about": "How people found the hidden device check in Claude Desktop: they unpacked the app, saw code that gathers many details about the computer in one place, and an encrypted file that the app opens by itself. Each entry is one kind of detail. Ordinary crash reports gather 4 to 6 kinds in one place (measured on 29 December 2026), so the limit is 9.",
+  "near": 8000,
+  "limit": 9,
+  "details": {
+    "processor": ["\\.cpus\\(\\)", "Win32_Processor", "hw\\.model"],
+    "memory": ["\\.totalmem\\(\\)", "getSystemMemoryInfo\\("],
+    "uptime": ["\\.uptime\\(\\)"],
+    "system": ["getSystemVersion\\(\\)", "\\.release\\(\\)", "ProductBuildVersion"],
+    "screen": ["getPrimaryDisplay\\(", "getAllDisplays\\("],
+    "graphics": ["getGPUInfo\\(", "getGPUFeatureStatus\\("],
+    "language": ["getSystemLocale\\(", "getLocaleCountryCode\\(", "getPreferredSystemLanguages\\("],
+    "timeZone": ["resolvedOptions\\(\\)\\.timeZone"],
+    "battery": ["sOnBatteryPower\\(", "\\.onBatteryPower"],
+    "activity": ["getSystemIdleTime\\(", "getSystemIdleState\\("],
+    "translation": ["runningUnderARM64Translation"],
+    "network": ["networkInterfaces\\(\\)", "resolveProxy\\("],
+    "computerName": ["\\.hostname\\(\\)"],
+    "userName": ["\\.userInfo\\(\\)", "\\.getuid\\?*\\.?\\("],
+    "machineId": ["IOPlatformUUID", "IOPlatformSerialNumber", "MachineGuid", "/etc/machine-id", "hardwareKeyGetOrCreate"],
+    "disk": ["\\bstatfs(?:Sync)?\\("],
+    "virtualMachine": ["VirtualBox|VMware|QEMU"],
+    "debugger": ["isDevToolsOpened\\(", "isDebuggerPresent", "inspector\\.url\\(\\)"],
+    "attestation": ["DeviceCheck", "AppAttest", "device_check"],
+    "typing": ["before-input-event", "keyDown", "mouseWheel"]
+  }
+}

@@ -20,6 +20,8 @@ Use the `check-everything` MCP tools when they are connected. Otherwise run the 
 
 A check takes about a minute. Start a watch only when the user asks for one.
 
+`hidden` on a program means signs of a hidden device check: `danger` is code that gathers many details about the computer together with an encrypted file that the app opens, `warning` is the first sign alone. Start your answer with it. Name the file, say what is gathered, and say that it does not show that data was sent. Then search the internet for the app's name with the file's name, to see whether someone explained it.
+
 A test opens a window on the user's screen for 45 seconds, so run it only when the user asks. Report the number of events, how many carry a device ID field, and the servers. Say that it was a clean copy without an account, and that the number changes between runs. If `outsideProxy` is above 0, say that some connections were not seen.
 
 ## How to answer

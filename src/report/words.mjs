@@ -38,11 +38,16 @@ export const WORDS = {
     byApp: 'Programs', search: 'Search by name', nothing: 'No program matches.',
     where: 'Location', unseen: 'Not checked in this program', unseenParts: { archives: 'compressed files', unread: 'files that could not be read', engine: 'the browser engine inside it', partial: 'the rest of a very large program' }, failed: 'This program could not be checked.',
     watch: 'While being watched', watchRange: (from, to) => `From ${from} to ${to}`, watchRunning: 'The watch is still running.', sent: 'Sent', received: 'Received', servers: 'Servers', away: 'Sent while you were away', program: 'Program', hourly: 'Sent each hour', awayMark: 'You were away', noTraffic: 'This system does not show how much each program sent.', nothingSent: 'No program sent anything during the watch.', amountOnly: 'This shows how much was sent and by which program. The content is encrypted and was not read.',
-    stories: 'Stories in the news', story: { ran: 'Traces show that it ran here', started: 'Traces show that it started here, not that it finished', version: 'No trace, but this version contained it', 'nothing-found': 'No trace found', 'not-installed': 'The app was not found here' }, company: 'What the company says', sources: 'Sources', yourVersion: 'Version here',
+    stories: 'Stories in the news', story: { ran: 'Traces show that it ran here', started: 'Traces show that it started here, not that it finished', code: 'DANGER: its code is inside the version on this computer. No trace that it ran', version: 'No trace, but this version contained it', 'nothing-found': 'No trace found', 'not-installed': 'The app was not found here' }, company: 'What the company says', sources: 'Sources', yourVersion: 'Version here',
     stop: 'How to stop it', stopNote: 'This tool never changes a setting. It shows you where the switch is.', stopPermissions: 'Take a permission back', stopPermissionsNote: 'The program asks again the next time it needs it.', openSettings: 'Open settings', stopSwitches: 'Turn off data collection', stopSwitchesNote: 'Official switches for programs found here. Each one links to the page of the company.', isOff: 'Already off', keeps: 'Still sent', official: 'Official source', noSwitches: 'We have no official switch yet for the programs found here.',
     ask: 'Copy a question for your AI agent', askNote: 'Your agent can search the internet for this program: its privacy policy, news and reports.',
     question: (name, by, found) => `Search the internet about the program "${name}"${by ? ` by ${by}` : ''} and tell me:\n1. What its official privacy policy says it collects, and who receives it.\n2. Whether there is news, or a report by researchers, about it collecting or leaking data.\n3. The official way to turn data collection off.\n\nA check of my computer found: ${found}. "Can" means able to, not that it happened.\n\nGive a link and a date for each fact. Keep what the company says apart from what others say. Say "not found" when you find nothing. Do not change anything on my computer.`,
-    stamp: 'CHECKED', shareNote: 'No names of your programs are on the picture.', saveImage: 'Save picture', copyText: 'Copy message', copied: 'Copied.', copyFail: 'Copying did not work. Select the text and copy it.',
+    codeFound: 'Found in its files', dangerStamp: 'DANGER', hidden: 'Hidden checks', hiddenNote: 'Every program written in JavaScript was searched the way people found the one in Claude Desktop: code that gathers many details about the computer in one place, and an encrypted file that the app opens by itself.',
+    hiddenNone: 'No program shows these signs. Programs written in other languages cannot be searched this way.',
+    hiddenLevel: { danger: 'Danger: gathers many details about your computer, and hides a part of itself in an encrypted file', warning: 'Warning: gathers many details about your computer in one place', note: 'Opens an encrypted file of its own. This also happens for ordinary reasons, such as protecting a licence' },
+    gathers: 'What it gathers', lockedFile: 'Encrypted file', inFile: 'Place',
+    details: { processor: 'processor', memory: 'memory', uptime: 'time since start', system: 'system version', screen: 'screens', graphics: 'graphics card', language: 'language and country', timeZone: 'time zone', battery: 'battery', activity: 'whether you are active', translation: 'processor translation', network: 'network', computerName: 'computer name', userName: 'user name', machineId: 'device ID', disk: 'disk', virtualMachine: 'virtual machine', debugger: 'inspection tools', attestation: 'device proof from Apple', typing: 'key presses' },
+    stamp: 'CHECKED', shareNote: 'No names of your programs are on the picture.', shareNoteStory: 'The picture names the app from the news, and none of your other programs.', saveImage: 'Save picture', copyText: 'Copy message', copied: 'Copied.', copyFail: 'Copying did not work. Select the text and copy it.',
     live: {
       title: 'See what your apps send', intro: 'This page runs on your computer only and uploads nothing. Pick an app and press “Test”.',
       now: 'Right now', count: (n, all) => `${n} of ${all} programs have sent something since you opened this page.`, onlyActive: 'Only connected programs',
@@ -107,11 +112,16 @@ export const WORDS = {
     byApp: 'البرامج', search: 'ابحث بالاسم', nothing: 'لا يوجد برنامج مطابق.',
     where: 'المكان', unseen: 'ما لم يُفحص في هذا البرنامج', unseenParts: { archives: 'ملفات مضغوطة', unread: 'ملفات تعذرت قراءتها', engine: 'محرك المتصفح بداخله', partial: 'بقية برنامج كبير جدًا' }, failed: 'تعذّر فحص هذا البرنامج.',
     watch: 'أثناء المراقبة', watchRange: (from, to) => `من ${from} إلى ${to}`, watchRunning: 'المراقبة ما زالت تعمل.', sent: 'أرسل', received: 'استقبل', servers: 'الخوادم', away: 'أرسل وأنت بعيد', program: 'البرنامج', hourly: 'المُرسَل في كل ساعة', awayMark: 'كنت بعيدًا عن الجهاز', noTraffic: 'هذا النظام لا يبيّن كم أرسل كل برنامج.', nothingSent: 'لم يرسل أي برنامج شيئًا أثناء المراقبة.', amountOnly: 'يبيّن هذا كم أُرسل وأي برنامج أرسله. المحتوى مشفّر ولم نقرأه.',
-    stories: 'قصص في الأخبار', story: { ran: 'توجد آثار تدل على أنه عمل على جهازك', started: 'توجد آثار تدل على أنه بدأ على جهازك، ولا تدل على أنه اكتمل', version: 'لا يوجد أثر، لكن هذا الإصدار كان يحتويه', 'nothing-found': 'لم نجد أثرًا', 'not-installed': 'لم نجد التطبيق على جهازك' }, company: 'ماذا تقول الشركة', sources: 'المصادر', yourVersion: 'الإصدار على جهازك',
+    stories: 'قصص في الأخبار', story: { ran: 'توجد آثار تدل على أنه عمل على جهازك', started: 'توجد آثار تدل على أنه بدأ على جهازك، ولا تدل على أنه اكتمل', code: 'خطر: كوده موجود داخل النسخة المثبتة على جهازك. ولا أثر يدل على أنه عمل', version: 'لا يوجد أثر، لكن هذا الإصدار كان يحتويه', 'nothing-found': 'لم نجد أثرًا', 'not-installed': 'لم نجد التطبيق على جهازك' }, company: 'ماذا تقول الشركة', sources: 'المصادر', yourVersion: 'الإصدار على جهازك',
     stop: 'كيف توقفها؟', stopNote: 'لا تغيّر هذه الأداة أي إعداد. تدلّك فقط على مكان مفتاح الإيقاف.', stopPermissions: 'اسحب الإذن', stopPermissionsNote: 'سيطلبه البرنامج مرة أخرى عندما يحتاجه.', openSettings: 'افتح الإعدادات', stopSwitches: 'أوقف جمع البيانات', stopSwitchesNote: 'مفاتيح رسمية لبرامج موجودة على جهازك. مع كل مفتاح رابط صفحة الشركة.', isOff: 'متوقف الآن', keeps: 'ما يستمر إرساله', official: 'المصدر الرسمي', noSwitches: 'ليس لدينا حتى الآن مفتاح رسمي للبرامج الموجودة على جهازك.',
     ask: 'انسخ سؤالًا لوكيل الذكاء الاصطناعي', askNote: 'يستطيع وكيلك أن يبحث في الإنترنت عن هذا البرنامج: سياسة الخصوصية والأخبار والتقارير.',
     question: (name, by, found) => `ابحث في الإنترنت عن برنامج «${name}»${by ? ` من ${by}` : ''} وأخبرني:\n1. ماذا تقول سياسة الخصوصية الرسمية عن البيانات التي يجمعها، ومن يستلمها؟\n2. هل توجد أخبار أو تقارير باحثين عن جمعه للبيانات أو تسريبها؟\n3. ما الطريقة الرسمية لإيقاف جمع البيانات؟\n\nوجد فحص جهازي: ${found}. كلمة «يستطيع» تعني القدرة، ولا تعني أن ذلك حدث.\n\nاذكر رابطًا وتاريخًا لكل معلومة. افصل ما تقوله الشركة عما يقوله غيرها. إذا لم تجد شيئًا فقل «لم أجد». لا تغيّر شيئًا على جهازي.`,
-    stamp: 'تم الفحص', shareNote: 'لا تظهر أسماء برامجك في الصورة.', saveImage: 'احفظ الصورة', copyText: 'انسخ الرسالة', copied: 'نُسخت الرسالة.', copyFail: 'لم ينجح النسخ. حدّد النص وانسخه.',
+    codeFound: 'وجدناه في ملفاته', dangerStamp: 'خطر', hidden: 'فحوص مخفية', hiddenNote: 'بحثنا في كل برنامج مكتوب بلغة JavaScript بالطريقة التي كُشف بها فحص Claude Desktop: كود يجمع تفاصيل كثيرة عن الجهاز في موضع واحد، وملف مشفر يفتحه التطبيق بنفسه.',
+    hiddenNone: 'لم تظهر هذه العلامات في أي برنامج. لا يمكن فحص البرامج المكتوبة بلغات أخرى بهذه الطريقة.',
+    hiddenLevel: { danger: 'خطر: يجمع تفاصيل كثيرة عن جهازك، ويخفي جزءًا منه في ملف مشفر', warning: 'تحذير: يجمع تفاصيل كثيرة عن جهازك في موضع واحد', note: 'يفتح ملفًا مشفرًا خاصًا به. وقد يكون السبب عاديًا، مثل حماية الترخيص' },
+    gathers: 'ماذا يجمع', lockedFile: 'الملف المشفر', inFile: 'الموضع',
+    details: { processor: 'المعالج', memory: 'الذاكرة', uptime: 'مدة التشغيل', system: 'إصدار النظام', screen: 'الشاشات', graphics: 'بطاقة الرسوم', language: 'اللغة والبلد', timeZone: 'المنطقة الزمنية', battery: 'البطارية', activity: 'هل تستعمل الجهاز الآن', translation: 'ترجمة المعالج', network: 'الشبكة', computerName: 'اسم الجهاز', userName: 'اسم المستخدم', machineId: 'معرّف الجهاز', disk: 'القرص', virtualMachine: 'الجهاز الافتراضي', debugger: 'أدوات الفحص', attestation: 'إثبات الجهاز من Apple', typing: 'ضغطات المفاتيح' },
+    stamp: 'تم الفحص', shareNote: 'لا تظهر أسماء برامجك في الصورة.', shareNoteStory: 'يظهر في الصورة اسم التطبيق الذي في الأخبار فقط، ولا تظهر أسماء برامجك الأخرى.', saveImage: 'احفظ الصورة', copyText: 'انسخ الرسالة', copied: 'نُسخت الرسالة.', copyFail: 'لم ينجح النسخ. حدّد النص وانسخه.',
     live: {
       title: 'شاهد ماذا ترسل تطبيقاتك', intro: 'تعمل هذه الصفحة على جهازك فقط ولا ترفع شيئًا. اختر تطبيقًا واضغط «اختبر».',
       now: 'الآن', count: (n, all) => `عدد البرامج التي أرسلت شيئًا منذ فتحت الصفحة: ${n} من ${all}.`, onlyActive: 'البرامج المتصلة فقط',
@@ -162,6 +172,11 @@ export function formatBytes(n) {
 }
 const STORY_ON_CARD = {
   '2026-12-claude-desktop-device-check': {
+    app: 'Claude Desktop',
+    danger: {
+      en: { ran: 'It holds a hidden device check. Traces show it ran on my computer', started: 'It holds a hidden device check. Traces show it started on my computer', code: 'A hidden device check is inside the version on my computer' },
+      ar: { ran: 'فيه فحص مخفي للجهاز، وآثاره تدل على أنه عمل على جهازي', started: 'فيه فحص مخفي للجهاز، وآثاره تدل على أنه بدأ على جهازي', code: 'النسخة المثبتة على جهازي فيها فحص مخفي للجهاز' },
+    },
     en: { name: 'Claude Desktop device check', ran: 'traces show it ran on my computer', started: 'traces show it started on my computer', version: 'my version contained it, no trace', 'nothing-found': 'no trace found on my computer' },
     ar: { name: 'فحص الأجهزة في Claude Desktop', ran: 'آثاره تدل على أنه عمل على جهازي', started: 'آثاره تدل على أنه بدأ على جهازي', version: 'نسختي كانت تحتويه، ولا أثر لتشغيله', 'nothing-found': 'لم أجد له أثرًا على جهازي' },
   },
@@ -178,16 +193,21 @@ export function card(lang, s, stories = []) {
     { number: can('files'), text: ar ? 'يستطيع الوصول إلى ملفاتي' : 'can reach my files' },
   ];
   const story = stories.map(({ id, result }) => ({ words: STORY_ON_CARD[id]?.[lang], result })).find(x => x.words?.[x.result]);
+  // A danger takes over the picture: first a known story on this computer, then an app with both signs of a hidden check.
+  const known = stories.find(({ id, result }) => STORY_ON_CARD[id]?.danger[lang][result]);
+  const unknown = s.hidden?.danger;
+  const danger = known ? { name: STORY_ON_CARD[known.id].app, text: STORY_ON_CARD[known.id].danger[lang][known.result] }
+    : unknown ? { name: ar ? countAr(unknown, { one: 'تطبيق واحد', two: 'تطبيقان', few: 'تطبيقات', many: 'تطبيقًا', other: 'تطبيق' }) : `${unknown} ${unknown === 1 ? 'app' : 'apps'}`, text: ar ? 'علامات فحص مخفي: كود يجمع تفاصيل الجهاز، وملف مشفر' : 'signs of a hidden check: code that gathers device details, and an encrypted file' } : null;
   return {
-    number, total: s.total, cells, title: ar ? 'فحصت كل شيء' : 'I checked everything', subtitle: ar ? 'البرامج ووكلاء الذكاء الاصطناعي على جهازي' : 'the programs and AI agents on my computer',
+    danger, number, total: s.total, cells, title: danger ? (ar ? 'تحذير: خطر على خصوصيتي' : 'Warning: my privacy is at risk') : ar ? 'فحصت كل شيء' : 'I checked everything', subtitle: ar ? 'البرامج ووكلاء الذكاء الاصطناعي على جهازي' : 'the programs and AI agents on my computer',
     text: ar ? 'من البرامج على جهازي تستطيع الوصول إلى بياناتي' : 'of my programs can reach my personal data',
     story: story ? { text: `${story.words.name}: ${story.words[story.result]}`, found: story.result !== 'nothing-found' } : null,
   };
 }
 /** The message people paste in a chat. It holds what the picture holds. */
 export function message(lang, s, link, stories) {
-  const { title, number, total, text, cells, story } = card(lang, s, stories);
-  return [`${title}.`, lang === 'ar' ? `\u2066${number}/${total}\u2069 ${text}.` : `${number}/${total} ${text}.`, ...(cells[0].used ? [`${cells[0].number} ${cells[0].text}.`] : []), ...(story ? [`${story.text}.`] : []), '', lang === 'ar' ? 'افحص جهازك:' : 'Check yours:', link || 'npx check-everything'].join('\n');
+  const { danger, title, number, total, text, cells, story } = card(lang, s, stories);
+  return [`${title}.`, ...(danger ? [`${danger.name}: ${danger.text}.`] : []), lang === 'ar' ? `\u2066${number}/${total}\u2069 ${text}.` : `${number}/${total} ${text}.`, ...(cells[0].used ? [`${cells[0].number} ${cells[0].text}.`] : []), ...(story && !danger ? [`${story.text}.`] : []), '', lang === 'ar' ? 'افحص جهازك:' : 'Check yours:', link || 'npx check-everything'].join('\n');
 }
 /** The picture of one test: how much an app sent before anyone touched it, and after its switch. */
 export function testCard(lang, app, on, off, by) {

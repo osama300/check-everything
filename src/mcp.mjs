@@ -26,7 +26,7 @@ export const TOOLS = {
       const { items, seconds, system, stop } = await collect();
       const wanted = typeof name === 'string' && name ? items.filter(i => i.name.toLowerCase().includes(name.toLowerCase())) : null;
       const brief = items.filter(i => !['none', 'named'].includes(i.level)).map(i => ({ kind: i.kind, name: i.name, data: Object.fromEntries(Object.entries(i.data).map(([type, d]) => [type, `${d.level} (${[...new Set(d.evidence.map(e => e.source))].join(', ')})`])) }));
-      return { system, seconds, summary: summarize(items), programs: wanted || brief, how_to_stop: { ...stop, switches: stop.switches.map(s => ({ program: s.program, state: s.state })) }, limits: WORDS.en.limitList };
+      return { system, seconds, summary: summarize(items), hidden_checks: items.filter(i => i.hidden).map(i => ({ name: i.name, ...i.hidden })), programs: wanted || brief, how_to_stop: { ...stop, switches: stop.switches.map(s => ({ program: s.program, state: s.state })) }, limits: WORDS.en.limitList };
     },
   },
   how_to_stop: {
@@ -57,7 +57,7 @@ export const TOOLS = {
     annotations: reads, inputSchema: noInput,
     run: () => { const watch = latestWatch(); return watch ? { ...watch, programs: watch.programs.slice(0, 40) } : { running: !!currentWatch(), message: 'Nothing recorded yet.' }; },
   },
-  am_i_affected: { description: `Look for traces of known public stories about apps that collected data, such as the device check in Claude Desktop in December 2026. "nothing-found" is not proof that nothing happened. ${NOTE}`, annotations: reads, inputSchema: noInput, run: () => runAllChecks() },
+  am_i_affected: { description: `Look for traces of known public stories about apps that collected data, such as the device check in Claude Desktop in December 2026. "code" means that its code is inside the installed version. "nothing-found" is not proof that nothing happened. ${NOTE}`, annotations: reads, inputSchema: noInput, run: () => runAllChecks() },
   read_recording: {
     description: `Read the last recording of what a terminal program sent: servers, and which of this computer's own identifiers were in it, never their values. A recording runs a program, so ask the user to start one: check-everything record -- <command>. ${NOTE}`,
     annotations: reads, inputSchema: noInput,

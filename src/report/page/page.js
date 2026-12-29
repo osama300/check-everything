@@ -121,11 +121,20 @@ function watchSection(watch) {
 
 // ---------- stories in the news ----------
 
-function story({ result, version, traces, check }) {
+function hiddenSection(items) {
+  const w = words();
+  const found = items.filter(i => i.hidden).sort((a, b) => ['danger', 'warning', 'note'].indexOf(a.hidden.level) - ['danger', 'warning', 'note'].indexOf(b.hidden.level));
+  return el('section', {}, el('h2', {}, w.hidden), el('p', { class: 'note' }, w.hiddenNote), !found.length && el('p', {}, w.hiddenNone),
+    found.map(({ name, hidden }) => el('div', { class: `story ${hidden.level}` }, el('h3', {}, el('bdi', {}, name)), el('p', {}, el('strong', {}, w.hiddenLevel[hidden.level] + '.')),
+      hidden.details.length > 0 && [el('p', {}, `${w.gathers}: `, join(hidden.details.map(d => w.details[d]))), el('p', {}, `${w.inFile}:`), el('code', { class: 'code', dir: 'ltr' }, hidden.file)],
+      hidden.locked.length > 0 && [el('p', {}, `${w.lockedFile}:`), el('code', { class: 'code', dir: 'ltr' }, hidden.locked.slice(0, 5).join('\n'))])));
+}
+function story({ result, version, traces, code, check }) {
   const w = words();
   return el('div', { class: `story ${result}` }, el('h3', {}, check.title[lang]), el('p', {}, el('strong', {}, w.story[result] + '.'), version ? [' ', w.yourVersion, ': ', el('bdi', {}, version)] : ''), el('p', {}, check.summary[lang]),
     traces.map(t => el('div', {}, el('p', {}, check.traceMeaning[t.id][lang]), el('code', { class: 'code', dir: 'ltr' }, `${t.file}\n${new Date(t.date).toISOString().slice(0, 16).replace('T', ' ')} UTC`))),
-    ['ran', 'started', 'version'].includes(result) && el('p', {}, check.advice[lang]),
+    code && [el('p', {}, `${w.codeFound}:`), el('code', { class: 'code', dir: 'ltr' }, `${code.name}\n${code.file}`)],
+    ['ran', 'started', 'code', 'version'].includes(result) && el('p', {}, check.advice[lang]),
     el('p', {}, el('strong', {}, w.company + ': '), check.company[lang]), el('p', { class: 'soft' }, check.limits[lang]),
     el('details', {}, el('summary', { class: 'soft' }, w.sources), check.sources.map(s => el('div', {}, el('a', { href: s, rel: 'noreferrer', dir: 'ltr' }, s)))));
 }
@@ -134,7 +143,8 @@ function story({ result, version, traces, check }) {
 
 function shareSection() {
   const w = words();
-  return el('section', { class: 'first' }, picture(canvas => drawResult(canvas, card(lang, D.summary, D.stories), D), message(lang, D.summary, D.link, D.stories), w.shareNote));
+  const shown = card(lang, D.summary, D.stories);
+  return el('section', { class: 'first' }, picture(canvas => drawResult(canvas, shown, D), message(lang, D.summary, D.link, D.stories), shown.danger || shown.story ? w.shareNoteStory : w.shareNote));
 }
 
 // ---------- the page ----------
@@ -152,6 +162,7 @@ function draw() {
     el('h1', {}, D.summary ? headline(lang, D.summary).map(s => el('span', {}, s)) : w.title),
     el('p', { class: 'note' }, D.items || D.watch ? w.privateNote : w.sharedNote),
     D.summary && tally(),
+    D.items && hiddenSection(D.items),
     D.stop && stopSection(D.stop),
     D.watch && watchSection(D.watch),
     D.affected && el('section', {}, el('h2', {}, w.stories), D.affected.map(story)),

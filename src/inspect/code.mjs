@@ -4,11 +4,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { list } from '../lib/system.mjs';
 import { printable, redact } from '../lib/redact.mjs';
+import { createHiddenSearch } from './hidden.mjs';
 
 const { rules, readsNearby } = JSON.parse(fs.readFileSync(new URL('../../rules/data.json', import.meta.url), 'utf8'));
 const RULES = rules.map(r => ({ data: r.data, patterns: r.patterns.map(p => new RegExp(p, 'g')) }));
 const ANY = new RegExp(rules.flatMap(r => r.patterns).map(p => `(?:${p})`).join('|')); // most files fail this one test, which keeps the scan fast
 const READS = new RegExp(readsNearby, 'i');
+
+// Names from the code of known stories, so that the installed version itself is searched and not only its version number.
+const CHECKS = new URL('../../checks/', import.meta.url);
+const STORIES = fs.readdirSync(CHECKS).filter(f => f.endsWith('.json')).map(f => JSON.parse(fs.readFileSync(new URL(f, CHECKS), 'utf8'))).filter(c => c.code);
 
 const PICTURES = /\.(png|jpe?g|gif|webp|avif|ico|icns|woff2?|ttf|otf|mp[34]|m4a|mov|ogg|wav|webm|car|heic|tiff?)$/i;
 const ARCHIVES = /\.(zip|jar|gz|tgz|xz|zst|br|bz2|7z|rar|dmg|whl|aar|apk|ipa|nupkg)$/i;
@@ -96,6 +101,8 @@ function searchText(text, file, findings) {
 
 export function inspectCode(roots) {
   const findings = {};
+  const stories = {};
+  const hidden = createHiddenSearch();
   const unseen = { archives: 0, unread: 0, engine: false, partial: false };
   const progress = { files: 0, bytes: 0 };
   for (const root of [roots].flat()) for (const [file, content] of readProgram(root, unseen, progress)) {
@@ -104,9 +111,11 @@ export function inspectCode(roots) {
     const wide = /^(?:MZ|\xff\xfe|\xfe\xff)/.test(content.toString('latin1', 0, 2)); // Windows programs store text as UTF-16
     for (let at = 0; at < content.length; at += CHUNK) {
       const text = content.toString('latin1', at, Math.min(content.length, at + CHUNK + OVERLAP));
+      if (!at) hidden.look(file, content, text);
+      for (const { id, code } of STORIES) { const name = !stories[id] && code.find(c => text.includes(c)); if (name) stories[id] = { name, file }; }
       searchText(text, file, findings);
       if (wide && text.includes('\0')) searchText(text.replaceAll('\0', ''), file, findings);
     }
   }
-  return { findings, unseen, ...progress };
+  return { findings, stories, hidden: hidden.result(), unseen, ...progress };
 }
