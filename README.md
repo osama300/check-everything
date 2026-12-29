@@ -130,7 +130,7 @@ The end of the report counts, for each kind of your data, the programs at one of
 
 You should not have to. The code has no dependencies and connects to nothing by itself. Only `test` and `record` pass on the requests of the program you chose, to the servers it chose. Read `src/`, or have your agent read it, before you run it. [SECURITY.md](SECURITY.md) says what it reads, writes and runs.
 
-This tool was built with the help of Claude, which is made by Anthropic, one of the companies whose apps it checks. All companies go through the same rules in [`rules/`](rules).
+All companies go through the same rules in [`rules/`](rules).
 
 ## Help
 
