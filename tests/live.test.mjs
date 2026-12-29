@@ -62,3 +62,15 @@ test('the picture of a test says what was counted', () => {
   assert.match(testMessage('en', 'One', result(false, 1331), result(true, 0), 'events'), /1,331 events sent in 45 seconds\.\n0 after/);
   assert.equal(testCard('ar', 'One', result(false, 3), null, 'requests').after, null);
 });
+test('a helper that leaves the app is stopped too, and others are not', { skip: process.platform === 'win32' }, async () => {
+  const { spawn } = await import('node:child_process');
+  const { stopLeftovers } = await import('../src/test/index.mjs');
+  const helper = name => spawn(process.execPath, ['-e', 'setTimeout(() => {}, 20000)', '--', `--database=/x/${name}/data`], { detached: true, stdio: 'ignore' });
+  const [mine, other] = [helper('check-everything-app-aaa111'), helper('check-everything-app-bbb222')];
+  const ended = new Promise(r => mine.once('exit', (code, signal) => r(signal)));
+  await new Promise(r => setTimeout(r, 200));
+  stopLeftovers('/x/check-everything-app-aaa111');
+  assert.equal(await ended, 'SIGKILL');
+  assert.equal(other.exitCode ?? other.signalCode, null);
+  other.kill('SIGKILL');
+});

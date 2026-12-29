@@ -92,9 +92,10 @@ const commands = {
     const { runAllChecks } = await import('./affected/index.mjs');
     const { latestWatch } = await import('./watch/index.mjs');
     const { saveReport } = await import('./report/index.mjs');
+    const { latestTests } = await import('./test/index.mjs');
     const progress = (done, total) => { if (process.stderr.isTTY) process.stderr.write(`\r${words.reading}: ${done}/${total} `); };
     const found = await collect({ onProgress: progress });
-    const result = { ...found, affected: runAllChecks(found.items), watch: latestWatch() };
+    const result = { ...found, affected: runAllChecks(found.items), tests: latestTests(), watch: latestWatch() };
     if (process.stderr.isTTY) process.stderr.write('\r\x1b[K');
     if (options.json) { say(JSON.stringify(result)); return; }
     const saved = saveReport(result, lang);

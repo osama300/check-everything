@@ -11,6 +11,7 @@ import { addEvidence, addRecordings, finish, summarize } from '../src/inspect/co
 import { gathered, looksEncrypted } from '../src/inspect/hidden.mjs';
 import { runCheck, loadChecks } from '../src/affected/index.mjs';
 import { card, message } from '../src/report/words.mjs';
+import { findProblems } from '../src/inspect/problems.mjs';
 import { randomBytes } from 'node:crypto';
 import { gzipSync } from 'node:zlib';
 import { redact } from '../src/lib/redact.mjs';
@@ -124,11 +125,22 @@ test('the code of a known story in the installed app turns the picture into a wa
   const found = runCheck(quiet, { code: stories[check.id], version: '1.0' });
   assert.equal(found.result, 'code');
   assert.equal(runCheck(quiet, { version: '1.0' }).result, 'nothing-found');
-  const summary = { levels: { can: 1, used: 0, sent: 0 }, data: [], sensors: { used: 0 }, hidden: { danger: 0 }, total: 2 };
+  assert.deepEqual(findProblems({ affected: [found], items: [{ name: 'Claude', data: {}, hidden: { level: 'danger' } }] }), [{ app: 'Claude Desktop', kind: 'code' }]); // one program, one entry
+});
+test('the picture names every program with a finding, and no other', () => {
+  const date = '2026-12-29T10:00:00.000Z';
+  const items = [{ name: 'Quiet', data: {} }, { name: 'Any App', data: {}, hidden: { level: 'danger' } }, { name: 'Agent', data: { device: { level: 'sent' } } }, { name: 'Note', data: {}, hidden: { level: 'note' } }];
+  const tested = (n, day = date) => ({ on: { date: day, eventsWithDevice: n, seconds: 45 } });
+  const tests = { Editor: tested(1329), Silent: tested(0), Old: tested(5, '2026-10-01T10:00:00.000Z'), Off: tested(9) };
+  const affected = [{ result: 'nothing-found', check: { app: { name: 'Claude Desktop', names: ['Claude'] } } }];
+  const problems = findProblems({ items, tests, affected, date, stop: { switches: [{ program: 'Off', programs: ['Off'], state: 'off' }] } });
+  assert.deepEqual(problems.map(p => [p.app, p.kind]), [['Any App', 'hidden'], ['Agent', 'sent'], ['Editor', 'events']]);
+  const summary = { levels: { can: 1, used: 0, sent: 0 }, data: [], sensors: { used: 0 }, total: 2 };
   for (const lang of ['ar', 'en']) {
-    assert.equal(card(lang, summary, [found]).danger.name, 'Claude Desktop');
-    assert.match(message(lang, summary, null, [found]), /Claude Desktop/);
-    assert.equal(card(lang, summary, [{ id: check.id, result: 'nothing-found' }]).danger, null);
-    assert.ok(card(lang, { ...summary, hidden: { danger: 1 } }, []).danger);
+    const text = message(lang, summary, null, problems);
+    for (const name of ['Any App', 'Agent', 'Editor', '1,329']) assert.ok(text.includes(name), name);
+    for (const name of ['Claude', 'Quiet', 'Silent', 'Old', 'Off']) assert.ok(!text.includes(name), name);
+    assert.ok(!card(lang, summary, []).problems.length && !message(lang, summary, null, []).includes('Claude'));
+    for (const kind of ['ran', 'started', 'code', 'hidden', 'sent', 'gathers', 'events']) assert.ok(card(lang, summary, [{ app: 'A', kind, n: 3, seconds: 45 }]).problems[0].text);
   }
 });

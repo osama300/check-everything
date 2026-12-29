@@ -54,11 +54,10 @@ test('a name in the code is never counted', () => {
 });
 test('the picture counts what can reach data, and shows recorded use only when there is some', () => {
   const s = summarize(items(), 2000);
-  const now = card('en', s, [{ id: '2026-12-claude-desktop-device-check', result: 'nothing-found' }]);
-  assert.deepEqual([now.number, now.total, now.cells[0].number, now.cells[0].used, now.story.found], [2, 4, 1, true, false]);
-  const later = card('en', summarize(items(), 1000 + 2 * 864e5), [{ id: '2026-12-claude-desktop-device-check', result: 'not-installed' }]); // the use is older than a day
-  assert.deepEqual([later.cells[0].used, later.story], [undefined, null]);
-  for (const result of ['ran', 'started', 'version', 'nothing-found']) for (const lang of ['en', 'ar']) assert.ok(card(lang, s, [{ id: '2026-12-claude-desktop-device-check', result }]).story.text);
+  const now = card('en', s);
+  assert.deepEqual([now.number, now.total, now.cells[0].number, now.cells[0].used, now.problems], [2, 4, 1, true, []]);
+  const later = card('en', summarize(items(), 1000 + 2 * 864e5)); // the use is older than a day
+  assert.equal(later.cells[0].used, undefined);
 });
 test('settings are offered only where a permission was given or used', () => {
   assert.deepEqual(permissionSettings(items(), 'macOS').map(s => [s.data, s.programs]), [['camera', ['Meet']]]);

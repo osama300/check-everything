@@ -79,6 +79,15 @@ async function stop(child) {
   for (let i = 0; i < 25 && isRunning(child); i++) await sleep(200);
   if (isRunning(child)) signal('SIGKILL');
 }
+/** Some helpers, such as a crash reporter, leave the group of the app and go on. They are known by the random name of the private folder in their command. */
+export function stopLeftovers(profile) {
+  if (process.platform === 'win32') return;
+  const folder = [profile, fs.existsSync(profile) ? fs.realpathSync(profile) : profile].sort((a, b) => b.length - a.length)[0] + path.sep; // helpers get it as an option, --name=folder/...
+  for (const line of run('ps', ['-axww', '-o', 'pid=,command=']).split('\n')) {
+    const pid = parseInt(line, 10);
+    if (pid > 1 && pid !== process.pid && (line.includes(`=${folder}`) || line.includes(`=${profile}${path.sep}`))) try { process.kill(pid, 'SIGKILL'); } catch { /* it has already ended */ }
+  }
+}
 /** Servers that the copy reached without the proxy. Those are missing from the count, so the result has to say so. */
 function outside(child, how) {
   if (process.platform === 'win32') {
@@ -139,6 +148,7 @@ export async function testApp(app, { off = false, seconds = SECONDS, onRow, sign
   } finally {
     for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.off(name, cancel);
     if (child) await stop(child);
+    stopLeftovers(profile);
     await recorder?.close();
     fs.rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 300 });
   }

@@ -143,8 +143,8 @@ function story({ result, version, traces, code, check }) {
 
 function shareSection() {
   const w = words();
-  const shown = card(lang, D.summary, D.stories);
-  return el('section', { class: 'first' }, picture(canvas => drawResult(canvas, shown, D), message(lang, D.summary, D.link, D.stories), shown.danger || shown.story ? w.shareNoteStory : w.shareNote));
+  const shown = card(lang, D.summary, D.problems);
+  return el('section', { class: 'first' }, picture(canvas => drawResult(canvas, shown, D), message(lang, D.summary, D.link, D.problems), shown.problems.length ? w.shareNoteNames : w.shareNote));
 }
 
 // ---------- the page ----------
@@ -154,6 +154,7 @@ function draw() {
   document.documentElement.lang = lang;
   document.documentElement.dir = w.dir;
   document.title = w.title;
+  const stories = (D.affected || []).filter(s => !['nothing-found', 'not-installed'].includes(s.result));
   const results = el('div', { id: 'programs' });
   const refresh = () => results.replaceChildren(...programs());
   document.getElementById('app').replaceChildren(...[
@@ -165,7 +166,7 @@ function draw() {
     D.items && hiddenSection(D.items),
     D.stop && stopSection(D.stop),
     D.watch && watchSection(D.watch),
-    D.affected && el('section', {}, el('h2', {}, w.stories), D.affected.map(story)),
+    stories.length > 0 && el('section', {}, el('h2', {}, w.stories), stories.map(story)),
     D.items && el('section', {}, el('h2', {}, w.byApp), el('input', { type: 'search', dir: 'auto', placeholder: w.search, 'aria-label': w.search, oninput: e => { query = e.target.value; refresh(); } }), results),
     el('section', { class: 'limits' }, el('h2', {}, w.limits), el('ul', {}, w.limitList.map(text => el('li', {}, text)))),
   ].flat().filter(Boolean));

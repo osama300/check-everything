@@ -55,7 +55,7 @@ In December 2026, [LiteLoaderCC](https://github.com/LiteLoaderCC/claude-risk-con
 3. It looks for an encrypted file that the app opens by itself.
 4. It searches the installed version for the code and the traces of known stories.
 
-When it finds a known story, or signs 2 and 3 together, the picture turns red. It cannot open the encrypted file. The researchers needed a key from the company's server for that.
+When it finds a known story, or signs 2 and 3 together, the picture turns red and names the app. The same happens when a test shows that an app sends an ID of your device. An app without a finding is never on the picture. It cannot open the encrypted file. The researchers needed a key from the company's server for that.
 
 ## More questions
 

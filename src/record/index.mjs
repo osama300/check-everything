@@ -84,7 +84,7 @@ export async function openRecorder({ offline = false, onRow = () => {} } = {}) {
 const fileTime = date => date.toISOString().replace(/[:.]/g, '-');
 export function saveResult(folder, name, date, result) {
   fs.mkdirSync(dataDir(folder), { recursive: true, mode: 0o700 });
-  fs.writeFileSync(dataDir(folder, `${fileTime(date)}${name}.json`), JSON.stringify(result, null, 2), { mode: 0o600 });
+  fs.writeFileSync(dataDir(folder, `${fileTime(date)}${name}-${process.pid}.json`), JSON.stringify(result, null, 2), { mode: 0o600 });
 }
 export const savedResults = folder => list(dataDir(folder)).filter(e => e.name.endsWith('.json')).map(e => readJson(dataDir(folder, e.name))).filter(r => r?.date).sort((a, b) => b.date.localeCompare(a.date));
 export const recordings = () => savedResults('recordings');

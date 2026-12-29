@@ -44,8 +44,8 @@ const PAPER = { ground: '#e3f0ea', ink: '#0f2742', soft: '#41596e', line: '#a9c4
 const ALARM = { ground: '#a5172f', ink: '#ffffff', soft: '#ffe1e1', line: '#cf6476', red: '#ffffff', orange: '#ffd28a', green: '#ffffff', foot: '#3d0611' };
 
 /** Tools for drawing on the card. Positions are measured from the side where the language starts. */
-function openCard(canvas, { title, subtitle, date, link, danger = false }) {
-  const colors = danger ? ALARM : PAPER;
+function openCard(canvas, { title, subtitle, date, link, stamp }) {
+  const colors = stamp ? ALARM : PAPER;
   const [width, height, margin] = [1600, 900, 80];
   const rtl = lang === 'ar';
   const c = canvas.getContext('2d');
@@ -83,8 +83,8 @@ function openCard(canvas, { title, subtitle, date, link, danger = false }) {
   c.strokeStyle = c.fillStyle = colors.red;
   for (const [r, thick] of [[122, 7], [104, 3]]) { c.lineWidth = thick; c.beginPath(); c.arc(0, 0, r, 0, 2 * Math.PI); c.stroke(); }
   c.textAlign = 'center';
-  font(danger && rtl ? 72 : rtl ? 46 : 38);
-  c.fillText(danger ? words().dangerStamp : words().stamp, 0, 2);
+  font(stamp && rtl ? 62 : rtl ? 46 : 38);
+  c.fillText(words()[stamp || 'stamp'], 0, 2);
   c.fillRect(-78, 18, 156, 3);
   c.direction = 'ltr';
   font(30, 600);
@@ -113,12 +113,20 @@ function openCard(canvas, { title, subtitle, date, link, danger = false }) {
   return { colors, width, margin, write, wrap, rule, digits };
 }
 
-/** The result of the whole check. Holds numbers, and the answer to a story in the news. No names of the person's programs. */
+/** The result of the whole check. Names only the programs where something was found. */
 function drawResult(canvas, card, { date, link }) {
-  const { colors, width, margin, write, wrap, rule, digits } = openCard(canvas, { title: card.title, subtitle: card.subtitle, date: date.slice(0, 10), link, danger: !!card.danger });
-  if (card.danger) {
-    write(card.danger.name, margin, 362, { px: 124, room: width - 2 * margin });
-    write(card.danger.text, margin, 456, { px: 56, weight: 600, room: width - 2 * margin });
+  const { colors, width, margin, write, wrap, rule, digits } = openCard(canvas, { title: card.title, subtitle: card.subtitle, date: date.slice(0, 10), link, stamp: card.problems.length ? (card.danger ? 'dangerStamp' : 'warningStamp') : null });
+  const [first, ...others] = card.problems;
+  if (others.length) {
+    const shown = card.problems.length > 3 ? card.problems.slice(0, 2) : card.problems;
+    shown.forEach((p, i) => {
+      const name = write(p.name, margin, 326 + i * 74, { px: 50, room: 560 });
+      write(p.text, margin + name + 26, 324 + i * 74, { px: 36, weight: 500, color: colors.soft, room: width - 2 * margin - name - 26 });
+    });
+    if (shown.length < card.problems.length) digits([{ text: `+${card.problems.length - 2}`, px: 54, color: colors.ink }], margin, 474);
+  } else if (first) {
+    write(first.name, margin, 362, { px: 124, room: width - 2 * margin });
+    write(first.text, margin, 456, { px: 56, weight: 600, room: width - 2 * margin });
   } else {
     const size = digits([{ text: String(card.number), px: 290, color: colors.red }, { text: `/${card.total}`, px: 120, color: colors.ink, gap: 14 }], margin, 462);
     const at = margin + size + 50;
@@ -133,13 +141,10 @@ function drawResult(canvas, card, { date, link }) {
     write(String(cell.number), left, 606, { px: 76, color: cell.used ? colors.orange : colors.ink });
     wrap(cell.text, left, 648, { px: 29, weight: 500, room: (i ? column : column * 1.5) - 50, step: 36, color: colors.soft });
   });
-  if (card.danger) {
+  if (first) {
     rule(margin, 704, width - 2 * margin);
     const size = digits([{ text: `${card.number}/${card.total}`, px: 44, color: colors.ink }], margin, 766);
     write(card.text, margin + size + 20, 764, { px: 40, weight: 600, room: width - 2 * margin - size - 20 });
-  } else if (card.story) {
-    rule(margin, 704, width - 2 * margin);
-    write(card.story.text, margin, 764, { px: 40, weight: 600, color: card.story.found ? colors.red : colors.green, room: width - 2 * margin });
   }
 }
 
