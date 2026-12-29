@@ -164,3 +164,29 @@ function drawTest(canvas, card) {
   }
   if (card.note) { rule(margin, 690, width - 2 * margin); write(card.note, margin, 755, { px: 40, weight: 500, color: PAPER.soft, room: width - 2 * margin }); }
 }
+
+/** The data of this computer that was in the messages, in words. */
+function ownData({ found }) {
+  const w = words();
+  return [...new Set(found.filter(f => f.what !== 'decoySecret').map(f => w.identity[f.what.replace(/ \d+$/, '')] + (f.form === 'plain' ? '' : ` (${w.live.hashed})`)))];
+}
+/** What one app sent, who received it, why, and what stops it. `action` is a button of the live page, or nothing. */
+function explainView({ on, off }, switches, action = null) {
+  const w = words();
+  const x = w.explain;
+  const { recording, kinds, to, notFound } = on.explained;
+  const n = value => value.toLocaleString('en');
+  const mine = switches.find(s => s.canApply) || switches[0];
+  return el('div', { class: 'explain' },
+    recording && el('p', { class: 'alarm' }, x.recording(recording.company)),
+    kinds.length > 0 && [el('h4', {}, x.kinds), el('ul', {}, kinds.map(k => el('li', {}, el('strong', {}, `${x.kind[k.kind][0]} (${n(k.n)}): `), x.kind[k.kind][1])))],
+    el('h4', {}, x.to), el('ul', {}, to.filter(t => t.events || t.bytes).slice(0, 6).map(t => el('li', {}, el('bdi', {}, t.company || t.host), ': ', x.service[t.service], t.events ? ` (${n(t.events)})` : ''))),
+    mine?.why && [el('h4', {}, x.why), el('p', {}, keepOrder(mine.why[lang]), ' ', el('a', { href: mine.source, rel: 'noreferrer', target: '_blank' }, w.official))],
+    notFound.length > 0 && el('p', { class: 'soft' }, x.notFound, ' ', join(notFound.map(f => w.identity[f])), '.'),
+    mine && [el('h4', {}, x.fix),
+      off && el('p', {}, el('strong', {}, x.tested(n(on.events), n(off.events))), recording && !off.explained.recording ? ` ${x.recordingStopped}` : '', off.events > 0 ? ` ${x.stillSends}` : ''),
+      off && ownData(off).length > 0 && el('p', {}, x.stillFound, ' ', join(ownData(off)), '.'),
+      action || (mine.canApply && mine.state !== 'off' && [el('p', {}, x.command), el('code', { class: 'code', dir: 'ltr' }, `npx check-everything off "${mine.programs?.[0] || mine.program}"`)]),
+      mine.state === 'off' && el('p', { class: 'off' }, w.isOff),
+      mine.keeps && el('p', { class: 'soft' }, keepOrder(mine.keeps[lang]))]);
+}

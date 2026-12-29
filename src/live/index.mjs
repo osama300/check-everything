@@ -7,6 +7,7 @@ import { Worker } from 'node:worker_threads';
 import { platform } from '../platform/index.mjs';
 import { howToOpen, latestTests, switchFor, testApp } from '../test/index.mjs';
 import { SWITCHES, matches, stateOf } from '../stop/index.mjs';
+import { planOff, turnOff } from '../stop/apply.mjs';
 import { WORDS } from '../report/words.mjs';
 
 const read = file => fs.readFileSync(new URL(file, import.meta.url), 'utf8');
@@ -47,7 +48,10 @@ export function createState(apps, { saved = latestTests(), describe = describeAp
 }
 function describeApp(app) {
   const official = SWITCHES.filter(s => matches(s, { ...app, kind: 'app' }));
-  return { name: app.name, testable: !!howToOpen(app), canSwitch: !!switchFor(app), switches: official.map(s => ({ program: s.program, stops: s.stops, keeps: s.keeps || null, steps: s.steps, source: s.source, checked: s.checked, state: stateOf(s) })) };
+  return { ...switchesOf(app, official), name: app.name, testable: !!howToOpen(app), canSwitch: !!switchFor(app) };
+}
+function switchesOf(app, official = SWITCHES.filter(s => matches(s, { ...app, kind: 'app' }))) {
+  return { plan: planOff({ ...app, kind: 'app' }), switches: official.map(s => ({ program: s.program, stops: s.stops, keeps: s.keeps || null, steps: s.steps, source: s.source, checked: s.checked, state: stateOf(s), why: s.why || null, canApply: !!s.apply })) };
 }
 
 export function renderLive(lang) {
@@ -57,7 +61,7 @@ export function renderLive(lang) {
 
 const same = (a, b) => { const [x, y] = [a, b].map(v => crypto.createHash('sha256').update(String(v || '')).digest()); return crypto.timingSafeEqual(x, y); };
 
-export async function serveLive({ lang = 'en', openReport = null, state = createState(platform.apps()), sample = true, test = testApp, onClosed = () => {} } = {}) {
+export async function serveLive({ lang = 'en', openReport = null, state = createState(platform.apps()), sample = true, test = testApp, apply = turnOff, onClosed = () => {} } = {}) {
   const secret = crypto.randomBytes(24).toString('base64url');
   const apps = new Map(sample ? platform.apps().map(a => [a.paths[0], a]) : [...state.rows].map(([id, r]) => [id, { name: r.name, paths: [id] }]));
   let run = null; // one test at a time, because two would share the computer and disturb each other
@@ -86,6 +90,12 @@ export async function serveLive({ lang = 'en', openReport = null, state = create
   const actions = {
     test: startTest,
     stop: () => run?.stop.abort(),
+    off({ id }) {
+      const app = apps.get(id);
+      if (!app) throw new Error('Unknown program.');
+      apply({ ...app, kind: 'app' });
+      Object.assign(state.rows.get(id), switchesOf(app));
+    },
     report() {
       if (!openReport || report === 'working') return;
       report = 'working';

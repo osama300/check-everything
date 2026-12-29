@@ -6,6 +6,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { exists, list, powershell, run } from '../lib/system.mjs';
 import { openRecorder, saveResult, savedResults } from '../record/index.mjs';
+import { explain } from '../record/explain.mjs';
 import { SWITCHES, matches } from '../stop/index.mjs';
 import { platform } from '../platform/index.mjs';
 
@@ -123,7 +124,7 @@ export async function testApp(app, { off = false, seconds = SECONDS, onRow, sign
   for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(name, cancel);
   try {
     if (official) {
-      const file = path.join(profile, 'data', official.test.file);
+      const file = path.join(profile, official.test.home ? 'home' : 'data', official.test.home || official.test.file);
       fs.mkdirSync(path.dirname(file), { recursive: true });
       fs.writeFileSync(file, JSON.stringify(official.test.content, null, 2));
     }
@@ -144,7 +145,7 @@ export async function testApp(app, { off = false, seconds = SECONDS, onRow, sign
     if (cancelled) throw new Error('Stopped. The clean copy was closed.');
     const result = recorder.summary({ app: app.name, date: date.toISOString(), seconds, off, system: platform.name, version: platform.facts(app).version, outsideProxy: direct.size });
     saveResult('tests', off ? '-off' : '', date, result);
-    return result;
+    return { ...result, explained: explain(result) };
   } finally {
     for (const name of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.off(name, cancel);
     if (child) await stop(child);
@@ -157,5 +158,6 @@ export async function testApp(app, { off = false, seconds = SECONDS, onRow, sign
 /** The latest result for each app, before and after the switch. */
 export function latestTests() {
   const all = savedResults('tests');
-  return Object.fromEntries([...new Set(all.map(r => r.app))].map(name => [name, { on: all.find(r => r.app === name && !r.off) || null, off: all.find(r => r.app === name && r.off) || null }]));
+  const latest = (name, off) => { const r = all.find(t => t.app === name && !!t.off === off); return r ? { ...r, explained: explain(r) } : null; };
+  return Object.fromEntries([...new Set(all.map(r => r.app))].map(name => [name, { on: latest(name, false), off: latest(name, true) }]));
 }

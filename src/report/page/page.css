@@ -94,3 +94,7 @@ thead th { color: var(--soft); font-weight: 400; }
   .settings .who { grid-column: 1 / -1; grid-row: 2; }
 }
 @media print { .actions, .ask, input, .top button { display: none; } }
+.explain { display: grid; gap: .6rem; max-inline-size: 75ch; }
+.explain h4 { margin: .6rem 0 0; font-size: 1rem; }
+.explain ul { margin: 0; padding-inline-start: 1.2rem; }
+.explain .alarm { color: var(--sent); font-weight: 700; font-size: 1.15rem; margin: 0; }

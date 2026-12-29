@@ -1,0 +1,31 @@
+{
+  "about": "Who receives it, and what each kind of event is for. A name of an event only hints at its purpose, so the first match counts and everything else is shown as 'other'. The sentences are in src/report/words.mjs.",
+  "receivers": [
+    { "hosts": ["\\.events\\.data\\.microsoft\\.com$"], "company": "Microsoft", "service": "usage" },
+    { "hosts": ["(?:^|\\.)exp-tas\\.com$", "^exp\\..*githubcopilot\\.com$"], "company": "Microsoft", "service": "trials" },
+    { "hosts": ["^marketplace\\.visualstudio\\.com$", "vscode-cdn\\.net$"], "company": "Microsoft", "service": "downloads" },
+    { "hosts": ["^update\\.code\\.visualstudio\\.com$"], "company": "Microsoft", "service": "updates" },
+    { "hosts": ["(?:^|\\.)posthog\\.com$"], "company": "PostHog", "service": "usage" },
+    { "hosts": ["(?:^|\\.)heygen\\.(?:ai|com)$"], "company": "HeyGen", "service": "updates" },
+    { "hosts": ["(?:^|\\.)(?:mixpanel|amplitude|segment)\\.(?:com|io)$"], "company": "Mixpanel, Amplitude or Segment", "service": "usage" },
+    { "hosts": ["(?:^|\\.)browser-intake-.*datadoghq\\.", "(?:^|\\.)datadoghq\\.(?:com|eu)$"], "company": "Datadog", "service": "errors" },
+    { "hosts": ["(?:^|\\.)sentry\\.io$"], "company": "Sentry", "service": "errors" },
+    { "hosts": ["^api\\.anthropic\\.com$"], "company": "Anthropic", "service": "usageOrModel" },
+    { "hosts": ["^antigravity-.*-auto-updater-.*\\.run\\.app$"], "company": "Google", "service": "updates" },
+    { "hosts": ["(?:^|\\.)(?:githubusercontent|github)\\.com$"], "company": "GitHub", "service": "downloads" },
+    { "hosts": ["(?:^|\\.)(?:googleapis|google|gvt1)\\.com$"], "company": "Google", "service": "other" }
+  ],
+  "recordings": [
+    { "host": "(?:^|\\.)posthog\\.com$", "address": "^POST /s/" },
+    { "host": "datadoghq\\.", "address": "/api/v2/replay" },
+    { "host": "(?:^|\\.)(?:clarity\\.ms|fullstory\\.com|hotjar\\.(?:com|io)|logrocket\\.(?:com|io)|lr-ingest\\.(?:com|io))$", "address": "^POST " }
+  ],
+  "kinds": [
+    { "kind": "trials", "names": "tasClient|tas-call|call-tas|expfeature|experiment|feature_?flag|canary" },
+    { "kind": "errors", "names": "error|exception|crash|unexpected|deprecated" },
+    { "kind": "assistant", "names": "copilot|agent|chat|claude|codex|harness" },
+    { "kind": "speed", "names": "startup|latency|perf|memory_usage|timing|times?\\b|duration" },
+    { "kind": "setup", "names": "extension|plugin|theme|workspace|workspce|profile|installed|account|git\\." },
+    { "kind": "usage", "names": "command|action|screen|view|click|launched|opened|survey|template|update" }
+  ]
+}

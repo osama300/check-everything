@@ -18,6 +18,7 @@ const HELP = `Check Everything: see what your apps and AI agents collect about y
   check-everything watch [24h]     what do they do over 24 hours? Runs in the background
   check-everything watch status | report | stop
   check-everything off             how to turn off data collection in your programs
+  check-everything off <app>       turn it off in your app. Shows the change and asks first
   check-everything affected        look for traces of stories in the news
   check-everything record -- <command>
                                    run one terminal program and see which of your
@@ -31,7 +32,7 @@ Options
   --json          print the result as JSON
   --no-open       do not open the report in the browser
   --offline       with record: block every request, so nothing is sent
-  --yes           with setup: do not ask
+  --yes           with setup and off <app>: do not ask
 
 Everything runs on this computer. Nothing is uploaded.`;
 
@@ -50,6 +51,31 @@ function open(file) {
   if (options['no-open'] || !(process.stdout.isTTY || options.open)) return;
   const [command, args] = { darwin: ['open', [file]], win32: ['explorer.exe', [file]] }[process.platform] || ['xdg-open', [file]];
   spawn(command, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+}
+
+async function agreed(question) {
+  if (options.yes) return true;
+  if (!process.stdin.isTTY) { say('', 'Nothing was changed. Add --yes to go ahead.'); return false; }
+  const input = readline.createInterface({ input: process.stdin, output: process.stdout });
+  const answer = await input.question(`\n${question} [y/N] `);
+  input.close();
+  if (/^y(es)?$/i.test(answer.trim())) return true;
+  say('Nothing was changed.');
+  return false;
+}
+/** Changes the real settings of one app, after showing what will change. */
+async function turnOffApp(wanted) {
+  const { planOff, turnOff } = await import('./stop/apply.mjs');
+  const { platform } = await import('./platform/index.mjs');
+  const x = WORDS[lang].explain;
+  const plans = platform.apps().map(a => ({ ...a, kind: 'app' })).map(app => ({ app, plan: planOff(app) })).filter(p => p.plan);
+  const found = plans.find(p => p.app.name.toLowerCase() === wanted.toLowerCase());
+  if (!found) throw new Error(`This can be turned off from here for: ${plans.map(p => p.app.name).join(', ') || 'no app on this computer'}. For the steps of all others, run: check-everything off`);
+  if (found.plan.already) { say(`${found.app.name}: ${WORDS[lang].isOff}`); return; }
+  say('', `${found.app.name}. ${x.plan}${found.plan.closeFirst ? ` ${x.closeFirst}` : ''}`, ...found.plan.changes.map(c => `  ${c.file}\n    ${c.key}: ${JSON.stringify(c.value)}`));
+  if (!await agreed('Make this change?')) return;
+  const { backup } = turnOff(found.app);
+  say(x.applied, ...(backup ? [`Copy of the old settings: ${backup}`] : []));
 }
 
 const commands = {
@@ -120,7 +146,8 @@ const commands = {
     } else say(words.watchStarted(clock(watch.startWatch(action, lang).until)), words.watchHow, '', '  check-everything watch status | report | stop');
   },
 
-  async off() {
+  async off(...name) {
+    if (name.length) { await turnOffApp(name.join(' ')); return; }
     const { findSwitches } = await import('./stop/index.mjs');
     const { platform } = await import('./platform/index.mjs');
     const { findAgents } = await import('./inspect/agents.mjs');
@@ -157,13 +184,7 @@ const commands = {
     const what = { skill: 'skill', server: 'MCP server' };
     for (const s of steps) say(s.problem ? `  skip    ${s.client}: ${s.problem}. ${tidy(s.file)}` : s.already ? `  ready   ${s.client}` : `  ${change}  ${s.client}: ${what[s.kind]} in ${tidy(s.file)}`);
     if (!steps.some(s => !s.problem && !s.already)) { say('Nothing to change.'); return; }
-    if (!options.yes) {
-      if (!process.stdin.isTTY) { say('', 'Nothing was changed. Add --yes to go ahead.'); return; }
-      const input = readline.createInterface({ input: process.stdin, output: process.stdout });
-      const answer = await input.question('\nMake these changes? A copy of each file is kept. [y/N] ');
-      input.close();
-      if (!/^y(es)?$/i.test(answer.trim())) { say('Nothing was changed.'); return; }
-    }
+    if (!await agreed('Make these changes? A copy of each file is kept.')) return;
     const backup = apply(steps);
     say('Done. Restart your agents to see the change.', ...(backup ? [`Copies of the old files: ${tidy(backup)}`] : []));
   },

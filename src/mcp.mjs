@@ -6,6 +6,7 @@ import { runAllChecks } from './affected/index.mjs';
 import { recordings } from './record/index.mjs';
 import { currentWatch, latestWatch, startWatch, stopWatch } from './watch/index.mjs';
 import { findSwitches } from './stop/index.mjs';
+import { planOff, turnOff } from './stop/apply.mjs';
 import { howToOpen, latestTests, testApp } from './test/index.mjs';
 import { platform } from './platform/index.mjs';
 import { findAgents } from './inspect/agents.mjs';
@@ -35,7 +36,7 @@ export const TOOLS = {
     run: async ({ name = '' }) => findSwitches([...platform.apps().map(a => ({ ...a, kind: 'app' })), ...(await findAgents()).map(a => ({ ...a, kind: 'agent' }))], platform.name).filter(s => [s.program, ...s.programs].some(n => n.toLowerCase().includes(String(name).toLowerCase()))),
   },
   test_app: {
-    description: `Open a clean copy of one app for 45 seconds and record what it sends before anyone touches it: number of events, servers, and which of this computer's own identifiers are in it, never their values. A window opens on the user's screen, so only do this when the user asks for it. With "off" the maker's official switch is turned off in the copy first, to see whether it works. Without "name" it lists the apps that can be tested and earlier results. ${NOTE}`,
+    description: `Open a clean copy of one app for 45 seconds and record what it sends before anyone touches it: number of events, servers, which of this computer's own identifiers are in it, never their values, and in \"explained\" the kinds of events, who received them and whether a recording of the window was sent. A window opens on the user's screen, so only do this when the user asks for it. With "off" the maker's official switch is turned off in the copy first, to see whether it works. Without "name" it lists the apps that can be tested and earlier results. ${NOTE}`,
     annotations: { ...writes, openWorldHint: true },
     inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'The exact name of the app' }, off: { type: 'boolean', description: 'Turn the official switch off in the clean copy first' } } },
     run: async ({ name, off }) => {
@@ -43,6 +44,16 @@ export const TOOLS = {
       const app = apps.find(a => a.name.toLowerCase() === String(name || '').toLowerCase());
       if (!app) return { canBeTested: apps.map(a => a.name), earlier: Object.values(latestTests()).flatMap(t => [t.on, t.off]).filter(Boolean).map(({ app: tested, off: switchedOff, date, events, eventsWithDevice, requests, bytes }) => ({ app: tested, off: switchedOff, date, events, eventsWithDevice, requests, bytes })) };
       return { ...await testApp(app, { off: !!off }), limits: WORDS.en.live.limits };
+    },
+  },
+  turn_off: {
+    description: `Turn off data collection in the user's own app, with the switch of its maker. Without "confirm" it changes nothing and returns the exact change. Show that to the user, and call again with "confirm" only after the user said yes. A copy of the old settings is kept. Without "name" it lists the apps where this works. ${NOTE}`,
+    annotations: { ...writes, destructiveHint: true }, inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'The exact name of the app' }, confirm: { type: 'boolean', description: 'true only after the user agreed to the change that was shown' } } },
+    run: ({ name, confirm }) => {
+      const all = platform.apps().map(a => ({ ...a, kind: 'app' })).map(app => ({ app, plan: planOff(app) })).filter(p => p.plan);
+      const found = all.find(p => p.app.name.toLowerCase() === String(name || '').toLowerCase());
+      if (!found) return { worksFor: all.map(p => p.app.name), others: 'Use how_to_stop for the steps of all other programs.' };
+      return confirm === true ? { changed: !found.plan.already, ...turnOff(found.app) } : { changed: false, ...found.plan };
     },
   },
   start_watch: {

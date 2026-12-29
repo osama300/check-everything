@@ -75,8 +75,9 @@ export function createInspector({ needles = [], hidden = [] } = {}) {
       if (depth > 6) return;
       if (Array.isArray(value)) { value.forEach(v => visit(v, true, depth + 1)); return; }
       if (!isObject(value)) return;
-      const name = EVENT_NAME.map(k => value[k]).find(v => typeof v === 'string' && v);
-      if (inList && name && Object.keys(value).some(k => EVENT_TIME.test(k))) events.push({ name: safePath(name), device: DEVICE_FIELD.test(JSON.stringify(value)) });
+      // Some programs put the name and the time one level deeper, for example in "event_data".
+      const name = inList && [value, ...Object.entries(value).filter(([k, v]) => /event/i.test(k) && isObject(v)).map(([, v]) => v)].filter(v => Object.keys(v).some(k => EVENT_TIME.test(k))).map(v => EVENT_NAME.map(k => v[k]).find(n => typeof n === 'string' && n)).find(Boolean);
+      if (name) events.push({ name: safePath(name), device: DEVICE_FIELD.test(JSON.stringify(value)) });
       else Object.values(value).forEach(v => visit(v, false, depth + 1));
     };
     docs.forEach(doc => visit(doc, true, 0));

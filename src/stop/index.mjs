@@ -1,5 +1,5 @@
 // "How do I stop it?" The makers' own switches, and the permission settings of the system.
-// This only shows the way. It never changes a setting.
+// This only shows the way. apply.mjs changes a setting, and only when the person asks for it.
 import fs from 'node:fs';
 import path from 'node:path';
 import { HOME, readJson, which } from '../lib/system.mjs';
@@ -36,7 +36,7 @@ export function matches({ match }, item) {
   return !!match.bundles?.some(b => same(item.bundle, b)) || !!match.names?.some(n => same(item.name, n));
 }
 
-const fullPath = file => file.replace(/^~(?=[/\\])/, HOME).replace(/%(\w+)%/g, (_, name) => process.env[name] || '').split('/').join(path.sep);
+export const fullPath = file => file.replace(/^~(?=[/\\])/, HOME).replace(/%(\w+)%/g, (_, name) => process.env[name] || '').split('/').join(path.sep);
 
 /** "off" when a documented setting shows it. Otherwise null, because a switch inside an app or account cannot be seen from here. */
 export function stateOf({ state }, env = process.env) {
@@ -51,6 +51,6 @@ export function stateOf({ state }, env = process.env) {
 export function findSwitches(items, system, switches = SWITCHES) {
   return switches.flatMap(s => {
     const programs = s.match.systems?.includes(system) ? [system] : s.match.tools?.some(t => which(t)) ? [s.program] : items.filter(i => matches(s, i)).map(i => i.name);
-    return programs.length ? [{ id: s.id, program: s.program, programs, stops: s.stops, keeps: s.keeps || null, steps: s.steps, source: s.source, checked: s.checked, state: stateOf(s) }] : [];
+    return programs.length ? [{ id: s.id, program: s.program, programs, stops: s.stops, keeps: s.keeps || null, steps: s.steps, source: s.source, checked: s.checked, state: stateOf(s), why: s.why || null, canApply: !!s.apply }] : [];
   });
 }

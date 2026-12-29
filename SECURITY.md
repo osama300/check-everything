@@ -2,7 +2,7 @@
 
 **What it reads:** program files, the system's permission list and log, agent settings (names and addresses only), and the names of files in Claude Code transcripts.
 
-**What it writes:** reports, watches, tests, recordings and copies of settings in `~/.check-everything`, readable only by you. `setup` also changes the settings of the agents it lists, after you agree.
+**What it writes:** reports, watches, tests, recordings and copies of settings in `~/.check-everything`, readable only by you. `setup` changes the settings of the agents it lists, and `off "<app>"` changes the switch of that app, both after you agree and with a copy of the old file. The live page can do the same, after a second press.
 
 **What it sends:** nothing of its own. During `test` and `record`, the requests of the program you chose pass through this tool to the servers that the program chose.
 

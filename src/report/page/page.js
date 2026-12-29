@@ -88,6 +88,15 @@ function stopSection({ switches, settings }) {
       el('div', { class: 'body' }, el('ol', {}, s.steps[lang].map(step => el('li', {}, keepOrder(step)))), s.keeps && el('p', { class: 'soft' }, `${w.keeps}: ${keepOrder(s.keeps[lang])}`), el('p', {}, el('a', { href: s.source, rel: 'noreferrer', target: '_blank' }, w.official), ' ', el('bdi', { class: 'soft' }, s.checked))))));
 }
 
+// ---------- what the tested apps sent ----------
+
+function sentSection(tests, switches) {
+  const x = words().explain;
+  const sent = Object.entries(tests).filter(([, t]) => t.on?.explained && (t.on.eventsWithDevice || t.on.explained.recording)).sort((a, b) => !!b[1].on.explained.recording - !!a[1].on.explained.recording || b[1].on.events - a[1].on.events);
+  return sent.length > 0 && el('section', {}, el('h2', {}, x.title), el('p', { class: 'note' }, x.note),
+    sent.map(([name, test], i) => el('details', { class: 'switch', open: i === 0 }, el('summary', {}, el('strong', {}, el('bdi', {}, name)), el('span', { class: 'soft' }, words().live.nEvents(test.on.events))), el('div', { class: 'body' }, ownData(test.on).length > 0 && el('p', {}, el('strong', {}, words().live.own, ' '), join(ownData(test.on)), '.'), explainView(test, switches.filter(s => s.programs.includes(name)))))));
+}
+
 // ---------- the watch ----------
 
 function hourChart(hours) {
@@ -163,6 +172,7 @@ function draw() {
     el('h1', {}, D.summary ? headline(lang, D.summary).map(s => el('span', {}, s)) : w.title),
     el('p', { class: 'note' }, D.items || D.watch ? w.privateNote : w.sharedNote),
     D.summary && tally(),
+    D.tests && sentSection(D.tests, D.stop.switches),
     D.items && hiddenSection(D.items),
     D.stop && stopSection(D.stop),
     D.watch && watchSection(D.watch),

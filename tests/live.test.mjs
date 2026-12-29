@@ -74,3 +74,17 @@ test('a helper that leaves the app is stopped too, and others are not', { skip: 
   assert.equal(other.exitCode ?? other.signalCode, null);
   other.kill('SIGKILL');
 });
+test('turning a switch off for real needs the secret and a known app', async () => {
+  const changed = [];
+  const page = await serveLive({ state: newState(), sample: false, apply: app => { if (changed.length) throw new Error('Close One first.'); changed.push(app.name); } });
+  const off = (id, headers = { 'x-secret': page.secret }) => call(page.port, '/off', { method: 'POST', headers, body: JSON.stringify({ id }) });
+  assert.equal((await off(at('One'), {})).code, 403);
+  assert.equal((await off('/bin/sh')).code, 400);
+  assert.deepEqual(changed, []);
+  assert.equal((await off(at('One'))).code, 200);
+  assert.deepEqual(changed, ['One']);
+  const refused = await off(at('One'));
+  assert.equal(refused.code, 400);
+  assert.match(refused.text, /Close One first/);
+  await page.close();
+});

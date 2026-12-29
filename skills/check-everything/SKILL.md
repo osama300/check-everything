@@ -14,6 +14,7 @@ Use the `check-everything` MCP tools when they are connected. Otherwise run the 
 | What do they do over a day? | `start_watch`, later `read_watch` | `check-everything watch 24h`, later `watch report` |
 | What does this app send? | `test_app` | `check-everything test "<app>"`, add `--off` for after the switch |
 | Show me live | ask the user to run it | `check-everything` in their own terminal |
+| Turn it off in my app | `turn_off` | `check-everything off "<app>"` |
 | How do I stop it? | `how_to_stop` | `check-everything off` |
 | Did the story in the news affect me? | `am_i_affected` | `check-everything affected` |
 | What does this terminal program send? | ask the user to run it, then `read_recording` | `check-everything record -- <command>` |
@@ -22,7 +23,7 @@ A check takes about a minute. Start a watch only when the user asks for one.
 
 `hidden` on a program means signs of a hidden device check: `danger` is code that gathers many details about the computer together with an encrypted file that the app opens, `warning` is the first sign alone. Start your answer with it. Name the file, say what is gathered, and say that it does not show that data was sent. Then search the internet for the app's name with the file's name, to see whether someone explained it.
 
-A test opens a window on the user's screen for 45 seconds, so run it only when the user asks. Report the number of events, how many carry a device ID field, and the servers. Say that it was a clean copy without an account, and that the number changes between runs. If `outsideProxy` is above 0, say that some connections were not seen.
+A test opens a window on the user's screen for 45 seconds, so run it only when the user asks. Report the number of events, how many carry a device ID field, and the servers. Then answer from `explained`: who received it, what kinds of events, and `recording`, which means that a recording of the window was sent. Say why the company says it does this, with its page. To turn it off, call `turn_off` without `confirm`, show the change, and wait for the user's yes. Say that it was a clean copy without an account, and that the number changes between runs. If `outsideProxy` is above 0, say that some connections were not seen.
 
 ## How to answer
 

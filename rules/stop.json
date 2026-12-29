@@ -646,6 +646,187 @@
       "content": {
         "telemetry.telemetryLevel": "off"
       }
+    },
+    "apply": {
+      "changes": [
+        {
+          "key": "telemetry.telemetryLevel",
+          "value": "off",
+          "files": [
+            "~/Library/Application Support/Code/User/settings.json",
+            "%APPDATA%/Code/User/settings.json",
+            "~/.config/Code/User/settings.json"
+          ]
+        }
+      ]
+    },
+    "why": {
+      "en": "Microsoft says it uses this data to fix problems such as slow starts, to choose new features, and to try them on a part of the users first. It is on until you turn it off.",
+      "ar": "تقول Microsoft إنها تستعمل هذه البيانات لإصلاح مشكلات مثل بطء التشغيل، واختيار الميزات الجديدة، وتجربتها على بعض المستخدمين أولًا. وهي مفعّلة حتى توقفها."
+    }
+  },
+  {
+    "id": "antigravity-ide-editor",
+    "program": "Antigravity IDE",
+    "match": {
+      "names": [
+        "Antigravity IDE"
+      ],
+      "bundles": [
+        "com.google.antigravity-ide"
+      ]
+    },
+    "stops": {
+      "en": "Stops the usage data that the editor inside Antigravity IDE sends to Microsoft.",
+      "ar": "يوقف بيانات الاستخدام التي يرسلها المحرر داخل Antigravity IDE إلى Microsoft."
+    },
+    "keeps": {
+      "en": "Google's own switch, Enable Telemetry, is a different one, under Settings > Account.",
+      "ar": "مفتاح Google نفسه، Enable Telemetry، مستقل عن هذا، وتجده في Settings ثم Account."
+    },
+    "why": {
+      "en": "Antigravity IDE is built on the code of Visual Studio Code, and these events have the names and the server of that editor.",
+      "ar": "بُني Antigravity IDE على كود Visual Studio Code، وتحمل هذه الأحداث أسماء ذلك المحرر وتذهب إلى خادمه."
+    },
+    "steps": {
+      "en": [
+        "Open the settings of the editor",
+        "Search for telemetry.telemetryLevel",
+        "Set it to off"
+      ],
+      "ar": [
+        "افتح إعدادات المحرر",
+        "ابحث عن telemetry.telemetryLevel",
+        "اجعل قيمته off"
+      ]
+    },
+    "state": {
+      "json": [
+        {
+          "file": "~/Library/Application Support/Antigravity IDE/User/settings.json",
+          "path": [
+            "telemetry.telemetryLevel"
+          ],
+          "off": [
+            "off"
+          ]
+        },
+        {
+          "file": "%APPDATA%/Antigravity IDE/User/settings.json",
+          "path": [
+            "telemetry.telemetryLevel"
+          ],
+          "off": [
+            "off"
+          ]
+        },
+        {
+          "file": "~/.config/Antigravity IDE/User/settings.json",
+          "path": [
+            "telemetry.telemetryLevel"
+          ],
+          "off": [
+            "off"
+          ]
+        }
+      ]
+    },
+    "source": "https://code.visualstudio.com/docs/configure/telemetry",
+    "checked": "2026-12-29",
+    "quote": "This will silence all telemetry events from VS Code going forward.",
+    "test": {
+      "file": "User/settings.json",
+      "content": {
+        "telemetry.telemetryLevel": "off"
+      }
+    },
+    "apply": {
+      "changes": [
+        {
+          "key": "telemetry.telemetryLevel",
+          "value": "off",
+          "files": [
+            "~/Library/Application Support/Antigravity IDE/User/settings.json",
+            "%APPDATA%/Antigravity IDE/User/settings.json",
+            "~/.config/Antigravity IDE/User/settings.json"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "hyperframes-telemetry",
+    "program": "HyperFrames",
+    "match": {
+      "names": [
+        "HyperFrames"
+      ]
+    },
+    "stops": {
+      "en": "Stops the recording of its window, and the usage data of its command-line tools.",
+      "ar": "يوقف تسجيل نافذته، وبيانات استخدام أدواته في الطرفية."
+    },
+    "keeps": {
+      "en": "The app says that how you use it and its errors are always sent. There is no switch for that. Updates are still downloaded.",
+      "ar": "يقول التطبيق إن طريقة استعمالك له وأخطاءه تُرسل دائمًا، ولا يوجد مفتاح لذلك. وتبقى التحديثات تُنزَّل."
+    },
+    "why": {
+      "en": "HyperFrames says it wants to see which commands work and which fail. The notice in the app says that it also records its window, including what you type, with the preview of your video hidden. This is on until you turn it off.",
+      "ar": "تقول HyperFrames إنها تريد معرفة أي الأوامر يعمل وأيها يفشل. ويقول إشعار التطبيق إنه يسجّل نافذته أيضًا، ومنها ما تكتبه، مع إخفاء معاينة الفيديو. وهذا مفعّل حتى توقفه."
+    },
+    "steps": {
+      "en": [
+        "In the app, open Settings and set Share screen recordings to Off",
+        "Open a terminal and run: npx hyperframes telemetry disable"
+      ],
+      "ar": [
+        "في التطبيق افتح Settings واجعل Share screen recordings على Off",
+        "افتح الطرفية وشغّل: npx hyperframes telemetry disable"
+      ]
+    },
+    "state": {
+      "json": [
+        {
+          "file": "~/.hyperframes/config.json",
+          "path": [
+            "telemetryEnabled"
+          ],
+          "off": [
+            false
+          ]
+        }
+      ]
+    },
+    "source": "https://github.com/heygen-com/hyperframes/blob/main/docs/privacy.mdx",
+    "checked": "2026-12-29",
+    "quote": "npx hyperframes telemetry disable",
+    "test": {
+      "home": ".hyperframes/config.json",
+      "content": {
+        "telemetryEnabled": false,
+        "telemetryNoticeShown": true
+      }
+    },
+    "apply": {
+      "closeFirst": true,
+      "changes": [
+        {
+          "key": "telemetryEnabled",
+          "value": false,
+          "files": [
+            "~/.hyperframes/config.json"
+          ]
+        },
+        {
+          "key": "sharing",
+          "value": false,
+          "files": [
+            "~/Library/Application Support/HyperFrames/usage.json",
+            "%APPDATA%/HyperFrames/usage.json",
+            "~/.config/HyperFrames/usage.json"
+          ]
+        }
+      ]
     }
   },
   {

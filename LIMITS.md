@@ -18,6 +18,7 @@
 **A test of an app**
 - It covers 45 seconds of a clean copy without an account. The app you use every day has extensions, an account and your work, and sends other things too.
 - The number changes from one run to the next. Repeat a test before you publish a number.
+- The kind of an event is guessed from its name. A session recording is known by the address of the service, and its content is not read.
 - An event is a record with a name and a time. Data in another form, such as protobuf, is counted as a request and not as events.
 - Only what goes through the test is counted. Parts of an app that use the system's own network functions can go around it. Connections of that kind are counted and shown, on Windows only for the main program.
 - Zero events does not mean zero traffic. Updates and other services go on, and the page lists them.

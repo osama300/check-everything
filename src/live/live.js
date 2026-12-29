@@ -50,7 +50,7 @@ function facts(result) {
   const w = words();
   const l = w.live;
   const hosts = result.hosts.filter(h => h.events || h.bytes).slice(0, 5).map(h => `\u2066${h.host}\u2069`);
-  const own = [...new Set(result.found.filter(f => f.what !== 'decoySecret').map(f => w.identity[f.what.replace(/ \d+$/, '')] + (f.form === 'plain' ? '' : ` (${l.hashed})`)))];
+  const own = ownData(result);
   return el('ul', { class: 'facts' },
     result.eventsWithDevice > 0 && el('li', {}, l.withDevice(number(result.eventsWithDevice), number(result.events))),
     own.length > 0 && el('li', {}, el('strong', {}, l.own), ' ', join(own)),
@@ -73,9 +73,23 @@ function finished(row) {
       row.canSwitch && el('button', { type: 'button', disabled: busy, onclick: () => startTest(row.id, true) }, w.turnOff),
       el('button', { type: 'button', class: 'plain', disabled: busy, onclick: () => startTest(row.id, false) }, w.again)),
     row.canSwitch && el('p', { class: 'soft' }, w.copyOnly),
+    on?.explained && explainView({ on, off }, row.switches, offForReal(row)),
     row.switches.length > 0 && el('div', {}, el('h3', { class: 'kind' }, w.forReal), row.switches.map(switchBox)),
     on && picture(canvas => drawTest(canvas, { ...testCard(lang, row.name, on, off, by), date: (off || on).date }), text, w.nameShown),
   ];
+}
+let asking = null; // the app whose change is shown and waits for a yes
+let problemOff = '';
+/** Shows what will change in the real settings, and changes it only after a second press. */
+function offForReal(row) {
+  const x = words().explain;
+  const again = () => { testKey = ''; drawTestPart(); };
+  if (!row.plan) return null;
+  if (row.plan.already) return el('p', { class: 'off' }, x.applied);
+  if (asking !== row.id) return el('div', { class: 'actions' }, el('button', { type: 'button', onclick: () => { asking = row.id; problemOff = ''; again(); } }, x.apply));
+  return el('div', {}, el('p', {}, x.plan, row.plan.closeFirst && ` ${x.closeFirst}`), el('code', { class: 'code', dir: 'ltr' }, row.plan.changes.map(c => `${c.file}\n  ${c.key}: ${JSON.stringify(c.value)}`).join('\n')),
+    problemOff && el('p', { class: 'problem' }, el('bdi', {}, problemOff)),
+    el('div', { class: 'actions' }, el('button', { type: 'button', onclick: async () => { try { await ask('/off', { id: row.id }); asking = null; } catch (error) { problemOff = error.message; } await refresh(); again(); } }, x.yes), el('button', { type: 'button', class: 'plain', onclick: () => { asking = null; again(); } }, x.no)));
 }
 function switchBox(s) {
   const w = words();

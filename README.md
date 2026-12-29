@@ -28,7 +28,17 @@ npx check-everything test "Visual Studio Code" --times 3
 npx check-everything test "Visual Studio Code" --times 3 --off
 ```
 
-Apps built on the Chromium engine can be tested, which includes most editors, chat apps and AI apps. Some refuse to start while they are watched, and the page then says so. For all other programs you see how much they send, not what. The tool can turn the switch off by itself in Visual Studio Code only. For other apps it shows the official steps.
+The result also says who received the events, what kind they are, why the company says it collects them, and whether the app sent a recording of its window. To turn it off in your own app and keep using it:
+
+```
+npx check-everything off "Visual Studio Code"
+```
+
+It shows the change, asks you, and keeps a copy of the old settings.
+
+You do not need HTTP Toolkit, mitmproxy or any other program. Everything for a test is built in.
+
+Apps built on the Chromium engine can be tested, which includes most editors, chat apps and AI apps. Some refuse to start while they are watched, and the page then says so. For all other programs you see how much they send, not what. The tool can turn the switch off by itself in Visual Studio Code, Antigravity IDE and HyperFrames. For other apps it shows the official steps.
 
 ## The report
 
@@ -65,7 +75,7 @@ npx check-everything watch
 npx check-everything watch report
 ```
 
-**How do I stop it?** Shows the official switches of the programs you have, with steps and a link to the page of each company. It never changes a setting for you.
+**How do I stop it?** Shows the official switches of the programs you have, with steps and a link to the page of each company. It changes a setting only with `off "<app>"`, after you agree.
 ```
 npx check-everything off
 ```
