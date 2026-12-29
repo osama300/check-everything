@@ -29,15 +29,15 @@ export function createDelta() {
   };
 }
 
+export function nameOf(row) {
+  const id = row.path ? platform.rootOf(row.path) : row.name || 'unknown';
+  return { id, name: id.endsWith('.app') ? path.basename(id, '.app') : row.name || path.basename(id) };
+}
 export function createMinute(at) {
   const programs = new Map();
   const live = new Map();
   let awaySamples = 0;
   let samples = 0;
-  const nameOf = row => {
-    const id = row.path ? platform.rootOf(row.path) : row.name || 'unknown';
-    return { id, name: id.endsWith('.app') ? path.basename(id, '.app') : row.name || path.basename(id) };
-  };
   const entry = row => {
     const { id, name } = nameOf(row);
     if (!programs.has(id)) programs.set(id, { id, name, system: platform.isSystem(row.path), sent: 0, received: 0, servers: new Set() });

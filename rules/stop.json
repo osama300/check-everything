@@ -640,7 +640,13 @@
     },
     "source": "https://code.visualstudio.com/docs/configure/telemetry",
     "checked": "2026-12-29",
-    "quote": "This will silence all telemetry events from VS Code going forward."
+    "quote": "This will silence all telemetry events from VS Code going forward.",
+    "test": {
+      "file": "User/settings.json",
+      "content": {
+        "telemetry.telemetryLevel": "off"
+      }
+    }
   },
   {
     "id": "chrome-usage-stats",

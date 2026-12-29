@@ -6,6 +6,7 @@ import { runAllChecks } from './affected/index.mjs';
 import { recordings } from './record/index.mjs';
 import { currentWatch, latestWatch, startWatch, stopWatch } from './watch/index.mjs';
 import { findSwitches } from './stop/index.mjs';
+import { howToOpen, latestTests, testApp } from './test/index.mjs';
 import { platform } from './platform/index.mjs';
 import { findAgents } from './inspect/agents.mjs';
 import { WORDS } from './report/words.mjs';
@@ -32,6 +33,17 @@ export const TOOLS = {
     description: `The official switches that turn off data collection for programs found on this computer, with steps and a link to the page of each company. "state" is "off" when a setting shows it, otherwise unknown. It changes nothing. Explain the steps and let the user do them. ${NOTE}`,
     annotations: reads, inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'Only for programs whose name contains this text' } } },
     run: async ({ name = '' }) => findSwitches([...platform.apps().map(a => ({ ...a, kind: 'app' })), ...(await findAgents()).map(a => ({ ...a, kind: 'agent' }))], platform.name).filter(s => [s.program, ...s.programs].some(n => n.toLowerCase().includes(String(name).toLowerCase()))),
+  },
+  test_app: {
+    description: `Open a clean copy of one app for 45 seconds and record what it sends before anyone touches it: number of events, servers, and which of this computer's own identifiers are in it, never their values. A window opens on the user's screen, so only do this when the user asks for it. With "off" the maker's official switch is turned off in the copy first, to see whether it works. Without "name" it lists the apps that can be tested and earlier results. ${NOTE}`,
+    annotations: { ...writes, openWorldHint: true },
+    inputSchema: { type: 'object', properties: { name: { type: 'string', description: 'The exact name of the app' }, off: { type: 'boolean', description: 'Turn the official switch off in the clean copy first' } } },
+    run: async ({ name, off }) => {
+      const apps = platform.apps().filter(a => howToOpen(a));
+      const app = apps.find(a => a.name.toLowerCase() === String(name || '').toLowerCase());
+      if (!app) return { canBeTested: apps.map(a => a.name), earlier: Object.values(latestTests()).flatMap(t => [t.on, t.off]).filter(Boolean).map(({ app: tested, off: switchedOff, date, events, eventsWithDevice, requests, bytes }) => ({ app: tested, off: switchedOff, date, events, eventsWithDevice, requests, bytes })) };
+      return { ...await testApp(app, { off: !!off }), limits: WORDS.en.live.limits };
+    },
   },
   start_watch: {
     description: `Start watching in the background which programs are active, how much each one sends and which use the camera, microphone or location. Content is never recorded. Only start it when the user asks. ${NOTE}`,

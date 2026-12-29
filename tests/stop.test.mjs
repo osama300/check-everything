@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { SWITCHES, findSwitches, matches, permissionSettings, stateOf } from '../src/stop/index.mjs';
 import { addEvidence, finish, summarize } from '../src/inspect/collect.mjs';
-import { WORDS, mainNumber } from '../src/report/words.mjs';
+import { WORDS, card } from '../src/report/words.mjs';
 
 const text = { en: 'a', ar: 'a' };
 const example = { id: 'x', program: 'X', match: { names: ['X App'], commands: ['x'] }, stops: text, steps: { en: ['a'], ar: ['a'] }, source: 'https://x.example', checked: '2026-12-29' };
@@ -52,13 +52,13 @@ test('a name in the code is never counted', () => {
   assert.deepEqual(s.data.map(d => d.type), ['camera']);
   assert.deepEqual([s.levels.named, s.levels.none, s.sensors], [1, 1, { used: 1, can: 2 }]);
 });
-test('the number on the picture says what it counts', () => {
-  const now = mainNumber('en', summarize(items(), 2000));
-  assert.deepEqual([now.number, now.used], [1, true]);
-  assert.match(now.text, /^program used .*24 hours/);
-  const later = mainNumber('en', summarize(items(), 1000 + 2 * 864e5)); // the use is older than a day
-  assert.deepEqual([later.number, later.used], [2, false]);
-  assert.match(later.text, /can reach/);
+test('the picture counts what can reach data, and shows recorded use only when there is some', () => {
+  const s = summarize(items(), 2000);
+  const now = card('en', s, [{ id: '2026-12-claude-desktop-device-check', result: 'nothing-found' }]);
+  assert.deepEqual([now.number, now.total, now.cells[0].number, now.cells[0].used, now.story.found], [2, 4, 1, true, false]);
+  const later = card('en', summarize(items(), 1000 + 2 * 864e5), [{ id: '2026-12-claude-desktop-device-check', result: 'not-installed' }]); // the use is older than a day
+  assert.deepEqual([later.cells[0].used, later.story], [undefined, null]);
+  for (const result of ['ran', 'started', 'version', 'nothing-found']) for (const lang of ['en', 'ar']) assert.ok(card(lang, s, [{ id: '2026-12-claude-desktop-device-check', result }]).story.text);
 });
 test('settings are offered only where a permission was given or used', () => {
   assert.deepEqual(permissionSettings(items(), 'macOS').map(s => [s.data, s.programs]), [['camera', ['Meet']]]);

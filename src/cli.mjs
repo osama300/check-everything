@@ -1,20 +1,26 @@
 #!/usr/bin/env node
 import { spawn } from 'node:child_process';
 import readline from 'node:readline/promises';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { tidy } from './lib/system.mjs';
 import { WORDS } from './report/words.mjs';
 
 const HELP = `Check Everything: see what your apps and AI agents collect about you.
 
-  check-everything                 what can they reach, and what did they use?
+  check-everything                 opens a page: see live what your apps send, test one,
+                                   turn it off and test again
+  check-everything report          what can they reach, and what did they use?
+  check-everything test <app>      what does a clean copy of this app send by itself?
+                   [--off]         the same, with its official switch turned off
+                   [--times 3]     repeat it, to see whether the number is stable
   check-everything watch [24h]     what do they do over 24 hours? Runs in the background
   check-everything watch status | report | stop
   check-everything off             how to turn off data collection in your programs
   check-everything affected        look for traces of stories in the news
   check-everything record -- <command>
                                    run one terminal program and see which of your
-                                   identifiers it sends (needs mitmproxy)
+                                   identifiers it sends
   check-everything setup           add this tool to your AI agents. Shows the plan first
   check-everything setup --remove  take it out again
   check-everything mcp             start as an MCP server
@@ -31,7 +37,7 @@ Everything runs on this computer. Nothing is uploaded.`;
 const { values: options, positionals } = parseArgs({
   args: process.argv.slice(2, process.argv.includes('--') ? process.argv.indexOf('--') : undefined),
   allowPositionals: true,
-  options: { lang: { type: 'string' }, json: { type: 'boolean' }, 'no-open': { type: 'boolean' }, offline: { type: 'boolean' }, yes: { type: 'boolean' }, remove: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' } },
+  options: { lang: { type: 'string' }, json: { type: 'boolean' }, 'no-open': { type: 'boolean' }, open: { type: 'boolean' }, offline: { type: 'boolean' }, off: { type: 'boolean' }, times: { type: 'string' }, yes: { type: 'boolean' }, remove: { type: 'boolean' }, help: { type: 'boolean', short: 'h' }, version: { type: 'boolean' } },
 });
 const systemLanguage = process.env.LC_ALL || process.env.LANG || Intl.DateTimeFormat().resolvedOptions().locale;
 const lang = WORDS[options.lang] ? options.lang : /^ar/i.test(systemLanguage) ? 'ar' : 'en';
@@ -40,13 +46,43 @@ const say = (...lines) => console.log(lines.join('\n'));
 const clock = ms => new Date(ms).toLocaleString(lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB', { weekday: 'long', hour: 'numeric', minute: '2-digit' });
 
 function open(file) {
-  if (options['no-open'] || !process.stdout.isTTY) return;
+  if (options['no-open'] || !(process.stdout.isTTY || options.open)) return;
   const [command, args] = { darwin: ['open', [file]], win32: ['explorer.exe', [file]] }[process.platform] || ['xdg-open', [file]];
   spawn(command, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
 }
 
 const commands = {
-  async scan() {
+  async live() {
+    const { serveLive } = await import('./live/index.mjs');
+    let page;
+    const openReport = () => new Promise((resolve, reject) => {
+      // A process of its own, so that the page keeps working while the report is made.
+      spawn(process.execPath, [fileURLToPath(import.meta.url), 'report', '--lang', lang, '--open'], { stdio: 'ignore', windowsHide: true }).on('error', reject).on('close', code => (code ? reject(new Error('The report failed.')) : resolve()));
+    });
+    page = await serveLive({ lang, openReport, onClosed: () => process.exit(0) });
+    for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => page.close());
+    say('', `${words.liveReady} ${page.url}`, words.liveStop, '');
+    open(page.url);
+  },
+
+  async test(...name) {
+    const { testApp, howToOpen } = await import('./test/index.mjs');
+    const { platform } = await import('./platform/index.mjs');
+    const wanted = name.join(' ').toLowerCase();
+    const apps = platform.apps().filter(a => howToOpen(a));
+    const app = apps.find(a => a.name.toLowerCase() === wanted) || (wanted && apps.find(a => a.name.toLowerCase().includes(wanted)));
+    if (!app) throw new Error(`Give the name of an app that can be tested here: ${apps.map(a => a.name).join(', ') || 'none was found'}`);
+    const results = [];
+    for (let i = 0; i < Math.min(10, Math.max(1, Number(options.times) || 1)); i++) {
+      const result = await testApp(app, { off: options.off });
+      results.push(result);
+      if (!options.json) say(`${result.app}: ${result.events} events, ${result.eventsWithDevice} with a device or installation ID field, ${result.requests} requests, ${result.bytes} bytes in ${result.seconds} s${result.off ? ', switch off' : ''}`);
+    }
+    if (options.json) say(JSON.stringify(results));
+    else say('', 'Servers:', ...results.at(-1).hosts.map(h => `  ${h.host}: ${h.requests} requests, ${h.events} events, ${h.bytes} bytes`), ...(results.at(-1).outsideProxy ? [`${results.at(-1).outsideProxy} connections went around the test, so the real number can be higher.`] : []));
+  },
+
+  async report() {
     const { collect } = await import('./inspect/collect.mjs');
     const { runAllChecks } = await import('./affected/index.mjs');
     const { latestWatch } = await import('./watch/index.mjs');
@@ -56,7 +92,7 @@ const commands = {
     if (process.stderr.isTTY) process.stderr.write('\r\x1b[K');
     if (options.json) { say(JSON.stringify(result)); return; }
     const saved = saveReport(result, lang);
-    say('', saved.text.split('\n').slice(0, -3).join('\n'), '', `${words.saved}: ${tidy(saved.report)}`, '', `${words.next}:`, `  check-everything watch      ${words.nextWatch}`, `  check-everything off        ${words.nextOff}`, `  check-everything affected   ${words.nextAffected}`, '');
+    say('', saved.text.split('\n').slice(0, -3).join('\n'), '', `${words.saved}: ${tidy(saved.report)}`, '', `${words.next}:`, `  check-everything live       ${words.nextLive}`, `  check-everything watch      ${words.nextWatch}`, `  check-everything off        ${words.nextOff}`, `  check-everything affected   ${words.nextAffected}`, '');
     open(saved.report);
   },
 
@@ -129,7 +165,8 @@ const commands = {
 };
 
 try {
-  const [name = 'scan', ...rest] = positionals;
+  // Without a terminal, for example inside an agent, the plain report is more useful than a page.
+  const [name = process.stdout.isTTY && !options.json ? 'live' : 'report', ...rest] = positionals;
   if (options.version) say(JSON.parse((await import('node:fs')).readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
   else if (options.help || !Object.hasOwn(commands, name)) { say(HELP); if (!options.help) process.exitCode = 1; } else await commands[name](...rest);
 } catch (error) {

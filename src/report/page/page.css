@@ -78,12 +78,11 @@ thead th { color: var(--soft); font-weight: 400; }
 .switch ol { margin: 0; padding-inline-start: 1.4rem; }
 .ask { justify-self: start; background: none; border: 2px solid var(--ink); border-radius: 6px; padding: .4rem .9rem; cursor: pointer; font-weight: 600; }
 
-.share { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
-.share canvas { inline-size: 100%; block-size: auto; border: 1px solid var(--line); }
-.share pre { font: inherit; white-space: pre-wrap; margin: 0; user-select: all; }
+.first { margin-block-start: 1rem; }
+.picture canvas { display: block; inline-size: 100%; block-size: auto; border-radius: 6px; box-shadow: 0 0 0 1px var(--line); }
 .actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-block: 1rem; }
 .actions button { background: var(--ink); color: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: .55rem 1.1rem; cursor: pointer; font-weight: 600; }
-.actions button + button { background: none; color: var(--ink); }
+.actions button + button, .actions .plain { background: none; color: var(--ink); }
 .limits ul { padding-inline-start: 1.25rem; color: var(--soft); max-inline-size: 75ch; }
 
 @media (max-width: 40rem) {
@@ -91,7 +90,6 @@ thead th { color: var(--soft); font-weight: 400; }
   .tally .marks { grid-column: 1 / -1; grid-row: 2; }
   .item > summary { grid-template-columns: .8rem minmax(0, 1fr); }
   .item .tags { grid-column: 2; }
-  .share { grid-template-columns: 1fr; }
   .settings { grid-template-columns: minmax(0, 1fr) auto; }
   .settings .who { grid-column: 1 / -1; grid-row: 2; }
 }

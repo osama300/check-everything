@@ -3,26 +3,9 @@ const LEVELS = ['sent', 'used', 'can'];
 const counted = data => !!data && data.level !== 'named';
 const order = level => [...LEVELS, 'named'].indexOf(level);
 const COLOR = { can: '#2f7fc4', used: '#ef7a1a', sent: '#a3123f' };
-let lang = D.lang;
+lang = D.lang;
 let query = '';
 
-const words = () => WORDS[lang];
-const locale = () => (lang === 'ar' ? 'ar-u-nu-latn-ca-gregory' : 'en-GB');
-const time = ms => new Date(ms).toLocaleString(locale(), { day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
-const day = ms => new Date(ms).toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' });
-const join = parts => parts.join(words().comma);
-
-/** Builds one element. Names and evidence come from other programs, so they are only ever added as text. */
-function el(tag, props, ...children) {
-  const node = document.createElement(tag);
-  for (const [key, value] of Object.entries(props || {})) {
-    if (value === null || value === undefined || value === false) continue;
-    if (key.startsWith('on')) node.addEventListener(key.slice(2), value);
-    else node.setAttribute(key, value === true ? '' : value);
-  }
-  node.append(...children.flat(3).filter(c => c !== null && c !== undefined && c !== false && c !== ''));
-  return node;
-}
 const mark = level => el('span', { class: `mark ${level}`, 'aria-hidden': 'true' });
 
 // ---------- your data ----------
@@ -92,14 +75,7 @@ function askButton(item, types) {
   const status = el('span', { role: 'status', class: 'soft' });
   return el('div', {}, el('p', { class: 'soft' }, w.askNote), el('button', { type: 'button', class: 'ask', onclick: () => copyText(w.question(item.name, item.by, found), status) }, w.ask), ' ', status);
 }
-async function copyText(text, status) {
-  try { await navigator.clipboard.writeText(text); status.textContent = words().copied; } catch { status.textContent = words().copyFail; }
-}
-
 // ---------- how to stop it ----------
-
-/** Keeps paths, commands and menu names in their own order inside Arabic text. */
-const keepOrder = text => (lang === 'ar' ? text.replace(/[~/"[A-Za-z][^\u0600-\u06FF\u200e\u200f،؛]*[A-Za-z0-9"\]/)+]/g, '\u2066$&\u2069') : text);
 
 function stopSection({ switches, settings }) {
   const w = words();
@@ -156,77 +132,9 @@ function story({ result, version, traces, check }) {
 
 // ---------- sharing ----------
 
-/** The picture for sharing: one number, and one mark for each program. Holds numbers only. */
-function drawCard(canvas) {
-  const [width, height, margin] = [1600, 900, 90];
-  const w = words();
-  const rtl = lang === 'ar';
-  const side = rtl ? -1 : 1;
-  const start = rtl ? width - margin : margin;
-  const main = mainNumber(lang, D.summary);
-  const c = canvas.getContext('2d');
-  const font = (px, weight) => { c.font = `${weight} ${px}px "IBM Plex Sans Arabic", "SF Arabic", "Segoe UI", "Noto Sans Arabic", Tahoma, sans-serif`; };
-  const write = (text, x, y, color) => { c.fillStyle = color; c.fillText(text, x, y); };
-  Object.assign(canvas, { width, height });
-  c.fillStyle = '#edf2f6';
-  c.fillRect(0, 0, width, height);
-  c.direction = rtl ? 'rtl' : 'ltr';
-  c.textAlign = 'start';
-
-  font(58, 700);
-  write(main.title, start, 125, '#0f2742');
-
-  font(430, 700);
-  const digits = String(main.number);
-  const numberWidth = c.measureText(digits).width;
-  write(digits, start, 520, main.used ? '#d9650b' : '#2f7fc4');
-
-  const textStart = start + side * (numberWidth + 60);
-  const room = width - margin - numberWidth - 60 - margin;
-  font(56, 700);
-  const lines = [''];
-  for (const word of main.text.split(' ')) {
-    const next = lines.at(-1) ? `${lines.at(-1)} ${word}` : word;
-    if (c.measureText(next).width > room) lines.push(word); else lines[lines.length - 1] = next;
-  }
-  const first = 385 - (lines.length * 80) / 2;
-  lines.forEach((line, i) => write(line, textStart, first + i * 80, '#0f2742'));
-  font(42, 400);
-  write(main.of, textStart, first + lines.length * 80 + 5, '#4d6379');
-
-  const { total, sensors } = D.summary;
-  const perRow = Math.max(40, Math.ceil(total / 4));
-  const gap = (width - 2 * margin) / perRow;
-  const r = Math.min(13, gap * .36);
-  const marksTop = 625;
-  for (let n = 0; n < total; n++) {
-    c.beginPath();
-    c.arc(start + side * gap * (n % perRow + .5), marksTop + Math.floor(n / perRow) * Math.min(gap, 40), r, 0, 2 * Math.PI);
-    c.lineWidth = 3;
-    if (n < sensors.used) { c.fillStyle = COLOR.used; c.fill(); } else { c.strokeStyle = n < Math.max(sensors.can, sensors.used) ? COLOR.can : '#b9c7d3'; c.stroke(); }
-  }
-
-  c.fillStyle = '#0f2742';
-  c.fillRect(0, height - 110, width, 110);
-  font(38, 600);
-  write('Check Everything', start, height - 42, '#ffffff');
-  c.direction = 'ltr';
-  c.textAlign = rtl ? 'left' : 'right';
-  write(D.link ? D.link.replace(/^https?:\/\//, '') : 'npx check-everything', rtl ? margin : width - margin, height - 42, '#ffffff');
-}
 function shareSection() {
   const w = words();
-  const text = message(lang, D.summary, D.link);
-  const canvas = el('canvas', { role: 'img', 'aria-label': text });
-  const status = el('span', { role: 'status', class: 'soft' });
-  const save = () => canvas.toBlob(blob => {
-    const link = el('a', { href: URL.createObjectURL(blob), download: 'check-everything.png' });
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 5000);
-  });
-  drawCard(canvas);
-  return el('section', {}, el('h2', {}, w.share), el('div', { class: 'share' }, canvas, el('div', {}, el('p', { class: 'soft' }, w.shareNote),
-    el('div', { class: 'actions' }, el('button', { type: 'button', onclick: save }, w.saveImage), el('button', { type: 'button', onclick: () => copyText(text, status) }, w.copyText), status), el('pre', {}, text))));
+  return el('section', { class: 'first' }, picture(canvas => drawResult(canvas, card(lang, D.summary, D.stories), D), message(lang, D.summary, D.link, D.stories), w.shareNote));
 }
 
 // ---------- the page ----------
@@ -240,6 +148,7 @@ function draw() {
   const refresh = () => results.replaceChildren(...programs());
   document.getElementById('app').replaceChildren(...[
     el('div', { class: 'top' }, el('span', {}, el('bdi', {}, 'Check Everything'), ' ', el('bdi', {}, day(Date.parse(D.date)))), el('button', { type: 'button', lang: lang === 'ar' ? 'en' : 'ar', onclick: () => { lang = lang === 'ar' ? 'en' : 'ar'; draw(); } }, w.other)),
+    D.summary && shareSection(),
     el('h1', {}, D.summary ? headline(lang, D.summary).map(s => el('span', {}, s)) : w.title),
     el('p', { class: 'note' }, D.items || D.watch ? w.privateNote : w.sharedNote),
     D.summary && tally(),
@@ -247,10 +156,8 @@ function draw() {
     D.watch && watchSection(D.watch),
     D.affected && el('section', {}, el('h2', {}, w.stories), D.affected.map(story)),
     D.items && el('section', {}, el('h2', {}, w.byApp), el('input', { type: 'search', dir: 'auto', placeholder: w.search, 'aria-label': w.search, oninput: e => { query = e.target.value; refresh(); } }), results),
-    D.items && shareSection(),
     el('section', { class: 'limits' }, el('h2', {}, w.limits), el('ul', {}, w.limitList.map(text => el('li', {}, text)))),
   ].flat().filter(Boolean));
   if (D.items) refresh();
 }
 draw();
-document.fonts?.ready.then(() => { const canvas = document.querySelector('.share canvas'); if (canvas) drawCard(canvas); });

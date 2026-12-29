@@ -9,7 +9,6 @@ import { fileURLToPath } from 'node:url';
 const temp = process.env.CHECK_EVERYTHING_HOME = fs.mkdtempSync(path.join(os.tmpdir(), 'ce-record-'));
 const { record, recordings, removeValues } = await import('../src/record/index.mjs');
 const { collectIdentity } = await import('../src/record/identity.mjs');
-const { which } = await import('../src/lib/system.mjs');
 test.after(() => fs.rmSync(temp, { recursive: true, force: true }));
 
 const PROGRAM = fileURLToPath(new URL('./planted-program.mjs', import.meta.url));
@@ -19,7 +18,7 @@ const EXPECTED = {
   'salted-hash': null, // a known limit: a salted hash cannot be matched
 };
 
-test('what a program sends', { skip: !which('mitmdump') && 'mitmproxy is not installed' }, async t => {
+test('what a program sends', async t => {
   for (const [mode, expected] of Object.entries(EXPECTED)) await t.test(mode, async () => {
     const report = await record([process.execPath, PROGRAM, mode], { offline: true });
     const found = report.found.map(f => `${f.what} ${f.form}`);

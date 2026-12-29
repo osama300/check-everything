@@ -33,7 +33,7 @@ export const WORDS = {
       recording: e => `Found in what it sent to ${e.host}: ${e.whatText}.`,
     },
     identity: { machineId: 'machine ID', serial: 'serial number', computerName: 'computer name', userName: 'user name', homeFolder: 'home folder path', currentFolder: 'current folder path', processor: 'processor model', gitEmail: 'git email', networkCard: 'network card address', localAddress: 'local network address', decoySecret: 'a made-up secret from the environment' },
-    privateNote: 'This page is stored only on your computer. It holds the names of your programs, so share the picture below and not the page.',
+    privateNote: 'This page is stored only on your computer. It holds the names of your programs, so share the picture and not the page.',
     sharedNote: 'This page holds numbers only. It has no names of programs, folders or people.',
     byApp: 'Programs', search: 'Search by name', nothing: 'No program matches.',
     where: 'Location', unseen: 'Not checked in this program', unseenParts: { archives: 'compressed files', unread: 'files that could not be read', engine: 'the browser engine inside it', partial: 'the rest of a very large program' }, failed: 'This program could not be checked.',
@@ -42,7 +42,21 @@ export const WORDS = {
     stop: 'How to stop it', stopNote: 'This tool never changes a setting. It shows you where the switch is.', stopPermissions: 'Take a permission back', stopPermissionsNote: 'The program asks again the next time it needs it.', openSettings: 'Open settings', stopSwitches: 'Turn off data collection', stopSwitchesNote: 'Official switches for programs found here. Each one links to the page of the company.', isOff: 'Already off', keeps: 'Still sent', official: 'Official source', noSwitches: 'We have no official switch yet for the programs found here.',
     ask: 'Copy a question for your AI agent', askNote: 'Your agent can search the internet for this program: its privacy policy, news and reports.',
     question: (name, by, found) => `Search the internet about the program "${name}"${by ? ` by ${by}` : ''} and tell me:\n1. What its official privacy policy says it collects, and who receives it.\n2. Whether there is news, or a report by researchers, about it collecting or leaking data.\n3. The official way to turn data collection off.\n\nA check of my computer found: ${found}. "Can" means able to, not that it happened.\n\nGive a link and a date for each fact. Keep what the company says apart from what others say. Say "not found" when you find nothing. Do not change anything on my computer.`,
-    share: 'Share the result', shareNote: 'The picture and the message hold numbers only.', saveImage: 'Save picture', copyText: 'Copy message', copied: 'Copied.', copyFail: 'Copying did not work. Select the text and copy it.',
+    stamp: 'CHECKED', shareNote: 'No names of your programs are on the picture.', saveImage: 'Save picture', copyText: 'Copy message', copied: 'Copied.', copyFail: 'Copying did not work. Select the text and copy it.',
+    live: {
+      title: 'See what your apps send', intro: 'This page runs on your computer only and uploads nothing. Pick an app and press “Test”.',
+      now: 'Right now', count: (n, all) => `${n} of ${all} programs have sent something since you opened this page.`, onlyActive: 'Only connected programs',
+      sending: 'Sending now', sentSince: 'Sent since opening', testColumn: 'What does it send?', connected: 'connected', usingNow: x => `Using now: ${x}`, usedToday: x => `Used in the last 24 hours: ${x}`, lastTest: 'Tested:',
+      test: 'Test', open: 'Show result', notTestable: 'Cannot be tested',
+      testing: name => `Watching what \u2068${name}\u2069 sends`, dontTouch: 'A clean copy has opened. Do not touch it. Your real settings and accounts are not used.', cancel: 'Stop', feed: 'Requests, newest first', second: n => `${n} s`, nEvents: n => `${n} ${n === 1 ? 'event' : 'events'}`,
+      events: 'events', requests: 'requests', untouched: 'sent in 45 seconds. Nobody touched the app.', after: 'after turning its official switch off',
+      result: name => `What \u2068${name}\u2069 sent`, withDevice: (n, all) => `${n} of ${all} events carry a field for a device or installation ID.`, own: 'Found in it, from this computer:', hashed: 'as a hash', sentTo: 'Sent to:', amount: (bytes, n) => `${bytes} in ${n} requests, updates and other services included.`,
+      closed: n => `${n} ${n === 1 ? 'server' : 'servers'} could not be read, because the app refused the test certificate.`, outside: n => `${n} ${n === 1 ? 'connection' : 'connections'} went around the test, so the real number can be higher.`,
+      turnOff: 'Turn it off and test again', again: 'Test again', copyOnly: 'The switch is turned off in the clean copy only. To turn it off for real, follow the steps below.', forReal: 'Turn it off for real', nameShown: 'The name of this app is on the picture.',
+      moreTitle: 'What can they reach?', moreNote: 'The full report takes about a minute. It shows which programs can reach your camera, files and passwords, and has a picture to share.', fullReport: 'Make the full report', reportState: { working: 'Reading your programs. This takes about a minute.', done: 'Ready. It opened in a new tab.', failed: 'The report could not be made. Run: check-everything report' },
+      ended: 'The tool was closed. To continue, run it again in the terminal.',
+      limits: ['A test covers 45 seconds of a clean copy without an account. An app that you use every day sends other things too.', 'Events are records with a name and a time. An app can send data in a form that is not recognised.', 'Only apps built on the Chromium engine can be tested. For all others you see how much they send, not what.', 'An event is not always harm. It can be a crash report or a question about updates.'],
+    },
     limits: 'What this report cannot tell you',
     limitList: [
       '“Can” comes from the files and permissions of a program. It is not proof that the program collected anything.',
@@ -51,7 +65,7 @@ export const WORDS = {
       'Many programs have an ordinary reason to know this data. A video call needs the camera.',
     ],
     cli: {
-      reading: 'Reading what each program can reach', saved: 'Report', next: 'Next', nextWatch: 'see what they do over 24 hours', nextOff: 'turn off data collection', nextAffected: 'check the stories in the news',
+      reading: 'Reading what each program can reach', saved: 'Report', next: 'Next', liveReady: 'The page is open at', liveStop: 'It runs on this computer only. Press Ctrl+C to close it.', nextLive: 'see what they send, live', nextWatch: 'see what they do over 24 hours', nextOff: 'turn off data collection', nextAffected: 'check the stories in the news',
       watchStarted: until => `Watching until ${until}. You can close this window and use your computer as usual.`, watchHow: 'It records which program was active, how much it sent and to how many servers. It never records content.',
       watchStatus: (minutes, until) => `Watching. ${minutes} minutes recorded so far, until ${until}.`, watchNone: 'No watch is running.', watchEmpty: 'Nothing has been recorded yet. The first result comes after one minute.', watchStopped: 'The watch has stopped.', watchDone: 'Your 24-hour report is ready',
     },
@@ -88,7 +102,7 @@ export const WORDS = {
       recording: e => `وُجد فيما أرسله إلى ${e.host}: ${e.whatText}.`,
     },
     identity: { machineId: 'معرّف الجهاز', serial: 'الرقم التسلسلي', computerName: 'اسم الجهاز', userName: 'اسم المستخدم', homeFolder: 'مسار المجلد الرئيسي', currentFolder: 'مسار المجلد الحالي', processor: 'نوع المعالج', gitEmail: 'بريد git', networkCard: 'عنوان بطاقة الشبكة', localAddress: 'العنوان على الشبكة المحلية', decoySecret: 'سر وهمي وضعناه في بيئة التشغيل' },
-    privateNote: 'هذه الصفحة محفوظة على جهازك فقط. فيها أسماء برامجك، لذلك شارك الصورة في الأسفل ولا تشارك الصفحة.',
+    privateNote: 'هذه الصفحة محفوظة على جهازك فقط. فيها أسماء برامجك، لذلك شارك الصورة ولا تشارك الصفحة.',
     sharedNote: 'في هذه الصفحة أرقام فقط. لا تحتوي على أسماء برامج أو مجلدات أو أشخاص.',
     byApp: 'البرامج', search: 'ابحث بالاسم', nothing: 'لا يوجد برنامج مطابق.',
     where: 'المكان', unseen: 'ما لم يُفحص في هذا البرنامج', unseenParts: { archives: 'ملفات مضغوطة', unread: 'ملفات تعذرت قراءتها', engine: 'محرك المتصفح بداخله', partial: 'بقية برنامج كبير جدًا' }, failed: 'تعذّر فحص هذا البرنامج.',
@@ -97,7 +111,21 @@ export const WORDS = {
     stop: 'كيف توقفها؟', stopNote: 'لا تغيّر هذه الأداة أي إعداد. تدلّك فقط على مكان مفتاح الإيقاف.', stopPermissions: 'اسحب الإذن', stopPermissionsNote: 'سيطلبه البرنامج مرة أخرى عندما يحتاجه.', openSettings: 'افتح الإعدادات', stopSwitches: 'أوقف جمع البيانات', stopSwitchesNote: 'مفاتيح رسمية لبرامج موجودة على جهازك. مع كل مفتاح رابط صفحة الشركة.', isOff: 'متوقف الآن', keeps: 'ما يستمر إرساله', official: 'المصدر الرسمي', noSwitches: 'ليس لدينا حتى الآن مفتاح رسمي للبرامج الموجودة على جهازك.',
     ask: 'انسخ سؤالًا لوكيل الذكاء الاصطناعي', askNote: 'يستطيع وكيلك أن يبحث في الإنترنت عن هذا البرنامج: سياسة الخصوصية والأخبار والتقارير.',
     question: (name, by, found) => `ابحث في الإنترنت عن برنامج «${name}»${by ? ` من ${by}` : ''} وأخبرني:\n1. ماذا تقول سياسة الخصوصية الرسمية عن البيانات التي يجمعها، ومن يستلمها؟\n2. هل توجد أخبار أو تقارير باحثين عن جمعه للبيانات أو تسريبها؟\n3. ما الطريقة الرسمية لإيقاف جمع البيانات؟\n\nوجد فحص جهازي: ${found}. كلمة «يستطيع» تعني القدرة، ولا تعني أن ذلك حدث.\n\nاذكر رابطًا وتاريخًا لكل معلومة. افصل ما تقوله الشركة عما يقوله غيرها. إذا لم تجد شيئًا فقل «لم أجد». لا تغيّر شيئًا على جهازي.`,
-    share: 'شارك النتيجة', shareNote: 'في الصورة والرسالة أرقام فقط.', saveImage: 'احفظ الصورة', copyText: 'انسخ الرسالة', copied: 'نُسخت الرسالة.', copyFail: 'لم ينجح النسخ. حدّد النص وانسخه.',
+    stamp: 'تم الفحص', shareNote: 'لا تظهر أسماء برامجك في الصورة.', saveImage: 'احفظ الصورة', copyText: 'انسخ الرسالة', copied: 'نُسخت الرسالة.', copyFail: 'لم ينجح النسخ. حدّد النص وانسخه.',
+    live: {
+      title: 'شاهد ماذا ترسل تطبيقاتك', intro: 'تعمل هذه الصفحة على جهازك فقط ولا ترفع شيئًا. اختر تطبيقًا واضغط «اختبر».',
+      now: 'الآن', count: (n, all) => `عدد البرامج التي أرسلت شيئًا منذ فتحت الصفحة: ${n} من ${all}.`, onlyActive: 'البرامج المتصلة فقط',
+      sending: 'يرسل الآن', sentSince: 'أرسل منذ الفتح', testColumn: 'ماذا يرسل؟', connected: 'متصل', usingNow: x => `يستعمل الآن: ${x}`, usedToday: x => `استعمل خلال آخر 24 ساعة: ${x}`, lastTest: 'نتيجة الاختبار:',
+      test: 'اختبر', open: 'اعرض النتيجة', notTestable: 'لا يمكن اختباره',
+      testing: name => `نشاهد ما يرسله \u2068${name}\u2069`, dontTouch: 'فُتحت نسخة نظيفة من التطبيق. لا تلمسها. إعداداتك وحساباتك الحقيقية غير مستعملة.', cancel: 'أوقف الاختبار', feed: 'الطلبات، الأحدث أولًا', second: n => `${n} ث`, nEvents: n => countAr(n, { one: 'حدث واحد', two: 'حدثان', few: 'أحداث', many: 'حدثًا', other: 'حدث' }),
+      events: 'عدد الأحداث', requests: 'عدد الطلبات', untouched: 'المرسلة خلال 45 ثانية دون أن يلمس أحد التطبيق', after: 'بعد إيقاف المفتاح الرسمي',
+      result: name => `ما أرسله \u2068${name}\u2069`, withDevice: (n, all) => `أحداث فيها حقل لمعرّف الجهاز أو التثبيت: ${n} من ${all}.`, own: 'وُجد فيها من بيانات جهازك:', hashed: 'مشفّرًا كبصمة', sentTo: 'أُرسلت إلى:', amount: (bytes, n) => `الحجم ${bytes}، وعدد الطلبات ${n}، ويشمل ذلك التحديثات والخدمات الأخرى.`,
+      closed: n => `خوادم لم نستطع قراءة ما أُرسل إليها، لأن التطبيق رفض شهادة الاختبار: ${n}.`, outside: n => `اتصالات لم تمر عبر الاختبار، لذلك قد يكون العدد الحقيقي أكبر: ${n}.`,
+      turnOff: 'أوقفها واختبر مرة أخرى', again: 'أعد الاختبار', copyOnly: 'يُغلق المفتاح في النسخة النظيفة فقط. لإيقافه في تطبيقك الحقيقي اتبع الخطوات في الأسفل.', forReal: 'أوقفها في تطبيقك الحقيقي', nameShown: 'يظهر اسم هذا التطبيق في الصورة.',
+      moreTitle: 'إلى ماذا تستطيع الوصول؟', moreNote: 'يحتاج التقرير الكامل إلى نحو دقيقة. يبيّن أي البرامج تستطيع الوصول إلى الكاميرا والملفات وكلمات المرور، وفيه صورة للمشاركة.', fullReport: 'أنشئ التقرير الكامل', reportState: { working: 'أقرأ برامجك. يحتاج هذا إلى نحو دقيقة.', done: 'التقرير جاهز، وقد فُتح في صفحة جديدة.', failed: 'تعذّر إنشاء التقرير. شغّل: check-everything report' },
+      ended: 'أُغلقت الأداة. لتكمل، شغّلها مرة أخرى من الطرفية.',
+      limits: ['يغطي الاختبار 45 ثانية من نسخة نظيفة بلا حساب. التطبيق الذي تستعمله كل يوم يرسل أشياء أخرى أيضًا.', 'الحدث سجل له اسم ووقت. قد يرسل التطبيق بيانات بشكل لا نتعرف عليه.', 'لا يمكن اختبار إلا التطبيقات المبنية على محرك Chromium. أما غيرها فترى كم يرسل، ولا ترى ماذا يرسل.', 'ليس كل حدث ضارًا. قد يكون تقرير عطل أو سؤالًا عن التحديثات.'],
+    },
     limits: 'ما لا يستطيع هذا التقرير قوله',
     limitList: [
       'كلمة «يستطيع» مأخوذة من ملفات البرنامج وأذوناته. ليست دليلًا على أنه جمع شيئًا.',
@@ -106,7 +134,7 @@ export const WORDS = {
       'لكثير من البرامج سبب عادي لمعرفة هذه البيانات. مكالمة الفيديو تحتاج الكاميرا.',
     ],
     cli: {
-      reading: 'أقرأ ما يستطيع كل برنامج الوصول إليه', saved: 'التقرير', next: 'التالي', nextWatch: 'لترى ماذا تفعل خلال 24 ساعة', nextOff: 'لتوقف جمع البيانات', nextAffected: 'لتفحص قصص الأخبار',
+      reading: 'أقرأ ما يستطيع كل برنامج الوصول إليه', saved: 'التقرير', next: 'التالي', liveReady: 'الصفحة مفتوحة على', liveStop: 'تعمل على جهازك فقط. اضغط Ctrl+C لإغلاقها.', nextLive: 'لتشاهد ماذا ترسل الآن', nextWatch: 'لترى ماذا تفعل خلال 24 ساعة', nextOff: 'لتوقف جمع البيانات', nextAffected: 'لتفحص قصص الأخبار',
       watchStarted: until => `المراقبة تعمل حتى ${until}. يمكنك إغلاق هذه النافذة واستعمال جهازك كالمعتاد.`, watchHow: 'تسجّل أي برنامج كان نشطًا، وكم أرسل، وإلى كم خادم. لا تسجّل المحتوى أبدًا.',
       watchStatus: (minutes, until) => `المراقبة تعمل. عدد الدقائق المسجلة: ${minutes}. تنتهي ${until}.`, watchNone: 'لا توجد مراقبة تعمل الآن.', watchEmpty: 'لم يُسجَّل شيء بعد. تظهر أول نتيجة بعد دقيقة.', watchStopped: 'توقفت المراقبة.', watchDone: 'تقرير المراقبة جاهز',
     },
@@ -132,17 +160,48 @@ export function formatBytes(n) {
   while (n >= 1000 && i < units.length - 1) { n /= 1000; i++; }
   return `${n >= 100 || i === 0 ? Math.round(n) : n.toFixed(1)} ${units[i]}`;
 }
-/** The one number on the picture. It counts recorded use. When nothing was recorded, it counts what is able to, and says so. */
-export function mainNumber(lang, s) {
-  const { used, can } = s.sensors;
-  const number = used || can;
-  if (lang === 'ar') return { number, used: !!used, title: 'فحصت كل شيء', text: used ? 'عدد البرامج التي استعملت الكاميرا أو الميكروفون أو الموقع خلال آخر 24 ساعة' : 'عدد البرامج التي تستطيع الوصول إلى الكاميرا أو الميكروفون أو الموقع', of: `من ${programsAr(s.total)} على جهازي` };
-  const programs = number === 1 ? 'program' : 'programs';
-  return { number, used: !!used, title: 'I checked everything', text: used ? `${programs} used my camera, microphone or location in the last 24 hours` : `${programs} can reach my camera, microphone or location`, of: `out of ${s.total} on my computer` };
+const STORY_ON_CARD = {
+  '2026-12-claude-desktop-device-check': {
+    en: { name: 'Claude Desktop device check', ran: 'traces show it ran on my computer', started: 'traces show it started on my computer', version: 'my version contained it, no trace', 'nothing-found': 'no trace found on my computer' },
+    ar: { name: 'فحص الأجهزة في Claude Desktop', ran: 'آثاره تدل على أنه عمل على جهازي', started: 'آثاره تدل على أنه بدأ على جهازي', version: 'نسختي كانت تحتويه، ولا أثر لتشغيله', 'nothing-found': 'لم أجد له أثرًا على جهازي' },
+  },
+};
+/** Everything on the picture. The large number counts programs that are able to reach data, and the words next to it say so. */
+export function card(lang, s, stories = []) {
+  const ar = lang === 'ar';
+  const number = s.levels.can + s.levels.used + s.levels.sent;
+  const can = type => s.data.find(d => d.type === type)?.can || 0;
+  const cells = [
+    s.sensors.used ? { number: s.sensors.used, used: true, text: ar ? 'استعمل الكاميرا أو الميكروفون أو الموقع خلال 24 ساعة' : 'used camera, mic or location in the last 24 hours' } : { number: can('location'), text: ar ? 'يستطيع معرفة موقعي' : 'can reach my location' },
+    { number: can('camera'), text: ar ? 'يستطيع الوصول إلى الكاميرا' : 'can reach my camera' },
+    { number: can('microphone'), text: ar ? 'يستطيع الوصول إلى الميكروفون' : 'can reach my microphone' },
+    { number: can('files'), text: ar ? 'يستطيع الوصول إلى ملفاتي' : 'can reach my files' },
+  ];
+  const story = stories.map(({ id, result }) => ({ words: STORY_ON_CARD[id]?.[lang], result })).find(x => x.words?.[x.result]);
+  return {
+    number, total: s.total, cells, title: ar ? 'فحصت كل شيء' : 'I checked everything', subtitle: ar ? 'البرامج ووكلاء الذكاء الاصطناعي على جهازي' : 'the programs and AI agents on my computer',
+    text: ar ? 'من البرامج على جهازي تستطيع الوصول إلى بياناتي' : 'of my programs can reach my personal data',
+    story: story ? { text: `${story.words.name}: ${story.words[story.result]}`, found: story.result !== 'nothing-found' } : null,
+  };
 }
-/** The message people paste in a chat. Holds numbers only. */
-export function message(lang, s, link) {
-  const main = mainNumber(lang, s);
-  const command = 'npx check-everything';
-  return [`${main.title}.`, lang === 'ar' ? `${main.text}: ${main.number}، ${main.of}.` : `${main.number} ${main.text}, ${main.of}.`, '', lang === 'ar' ? 'افحص جهازك:' : 'Check yours:', link || command].join('\n');
+/** The message people paste in a chat. It holds what the picture holds. */
+export function message(lang, s, link, stories) {
+  const { title, number, total, text, cells, story } = card(lang, s, stories);
+  return [`${title}.`, lang === 'ar' ? `\u2066${number}/${total}\u2069 ${text}.` : `${number}/${total} ${text}.`, ...(cells[0].used ? [`${cells[0].number} ${cells[0].text}.`] : []), ...(story ? [`${story.text}.`] : []), '', lang === 'ar' ? 'افحص جهازك:' : 'Check yours:', link || 'npx check-everything'].join('\n');
+}
+/** The picture of one test: how much an app sent before anyone touched it, and after its switch. */
+export function testCard(lang, app, on, off, by) {
+  const ar = lang === 'ar';
+  const unit = { events: ar ? 'حدثًا' : 'events', requests: ar ? 'طلبًا' : 'requests' }[by];
+  return {
+    title: `\u2068${app}\u2069`, subtitle: ar ? 'نسخة نظيفة، بلا حساب، ولم يلمسها أحد' : 'a clean copy, no account, nobody touched it', before: on[by], after: off ? off[by] : null,
+    beforeText: ar ? `${by === 'events' ? 'عدد الأحداث' : 'عدد الطلبات'} المرسلة خلال ${on.seconds} ثانية` : `${unit} sent in ${on.seconds} seconds`, afterText: ar ? 'بعد إيقاف المفتاح الرسمي' : 'after its official switch was turned off',
+    note: by === 'events' && on.eventsWithDevice ? (ar ? `أحداث فيها حقل لمعرّف الجهاز أو التثبيت: ${on.eventsWithDevice.toLocaleString('en')}` : `${on.eventsWithDevice.toLocaleString('en')} of them carry a field for a device or installation ID`) : null,
+  };
+}
+export function testMessage(lang, app, on, off, by) {
+  if (!on) return '';
+  const c = testCard(lang, app, on, off, by);
+  const n = x => x.toLocaleString('en');
+  return [lang === 'ar' ? `فتحت ${app} ولم ألمسه.` : `I opened ${app} and did not touch it.`, lang === 'ar' ? `${c.beforeText}: ${n(c.before)}.` : `${n(c.before)} ${c.beforeText}.`, ...(off ? [lang === 'ar' ? `${c.afterText}: ${n(c.after)}.` : `${n(c.after)} ${c.afterText}.`] : []), '', lang === 'ar' ? 'اختبر تطبيقاتك:' : 'Test your own apps:', 'npx check-everything'].join('\n');
 }

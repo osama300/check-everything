@@ -1,0 +1,30 @@
+
+/* The test: how much was sent before, and how much after the switch. */
+.test { background: #e3f0ea; margin-inline: calc(clamp(1rem, 4vw, 2.5rem) * -1); padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 1.75rem; margin-block-start: 1.5rem; }
+.test h2 { font-size: 1.5rem; }
+.score { display: flex; flex-wrap: wrap; gap: .5rem 3.5rem; align-items: start; margin-block: 1rem; }
+.score .big { font-size: clamp(3.5rem, 13vw, 7.5rem); font-weight: 700; line-height: 1.1; color: #b3203a; font-variant-numeric: tabular-nums; }
+.score .zero { color: #1f6b3a; }
+.score p { max-inline-size: 22ch; line-height: 1.5; }
+.bar { block-size: .4rem; background: #a9c4b9; border-radius: 1rem; overflow: hidden; margin-block: 1rem; }
+.bar i { display: block; block-size: 100%; background: var(--ink); transition: inline-size 1s linear; }
+.feed { list-style: none; margin: 0; padding: 0; max-block-size: 17rem; overflow-y: auto; background: #fff; border-radius: 6px; }
+.feed li { display: grid; grid-template-columns: 3.5rem minmax(0, 1fr) auto; gap: .25rem 1rem; padding: .5rem .9rem; border-block-end: 1px solid var(--line); }
+.feed bdi { overflow-wrap: anywhere; }
+.feed small { grid-column: 2 / -1; color: var(--soft); overflow-wrap: anywhere; }
+.facts { padding-inline-start: 1.25rem; margin-block: 1rem; max-inline-size: 75ch; }
+.actions .link { background: none; border: 0; color: var(--can-text); padding-inline: 0; text-decoration: underline; text-underline-offset: .3em; font-weight: 400; }
+.actions button:disabled, .try:disabled { opacity: .5; cursor: default; }
+.problem { color: #b3203a; font-weight: 600; }
+
+.list th:first-child { inline-size: 40%; }
+.list td, .list thead th { white-space: nowrap; }
+.list tr.active td.sent { color: var(--used-text); font-weight: 600; }
+.list .sensor { color: var(--used-text); display: block; font-weight: 400; font-size: .925rem; }
+.list .result { display: block; font-weight: 400; font-size: .925rem; color: var(--soft); }
+.try { background: none; border: 2px solid var(--ink); border-radius: 6px; padding: .3rem .9rem; cursor: pointer; font-weight: 600; }
+.tools { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; align-items: center; margin-block: 1rem; }
+.tools input[type="search"] { flex: 1 1 16rem; inline-size: auto; }
+.tools label { display: inline-flex; gap: .5rem; align-items: center; }
+@media (max-width: 40rem) { .list .wide { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bar i { transition: none; } }
