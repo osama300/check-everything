@@ -64,3 +64,16 @@ test('MCP server answers', async () => {
   assert.equal((await ask('nope')).error.code, -32601);
   assert.equal(await handle({ method: 'notifications/initialized' }), null);
 });
+test('a settings file that cannot be read whole is never replaced', async () => {
+  const { readSettings } = await import('../src/setup/index.mjs');
+  const fsModule = await import('node:fs'); const os = await import('node:os'); const pathModule = await import('node:path');
+  const dir = fsModule.mkdtempSync(pathModule.join(os.tmpdir(), 'ce-large-'));
+  const file = pathModule.join(dir, 'a.json');
+  assert.equal(readSettings(file), '');
+  fsModule.writeFileSync(file, '{"a":1}');
+  assert.equal(readSettings(file), '{"a":1}');
+  assert.throws(() => readSettings(file, 3), /too large/);
+  fsModule.writeFileSync(file, Buffer.from([0xff, 0xfe, 0x7b, 0]));
+  assert.throws(() => readSettings(file), /plain text/);
+  fsModule.rmSync(dir, { recursive: true, force: true });
+});

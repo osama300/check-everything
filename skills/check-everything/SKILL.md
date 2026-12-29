@@ -5,18 +5,22 @@ description: See what the apps, AI agents and MCP servers on this computer colle
 
 # Check Everything
 
-Use the `check-everything` MCP tools when they are connected. Otherwise run the command with `--json`: `npx check-everything --json`.
+Use the `check-everything` MCP tools when they are connected. Otherwise run the command with `--json`: `npx check-everything report --json`.
 
 | The user asks | MCP tool | Command |
 |---|---|---|
-| What can my apps and agents collect? | `check_everything` | `check-everything` |
-| Tell me about one app | `check_everything` with `name` | `check-everything --json`, then filter by name |
+| What can my apps and agents collect? | `check_everything` | `check-everything report` |
+| Tell me about one app | `check_everything` with `name` | `check-everything report --json`, then filter by name |
 | What do they do over a day? | `start_watch`, later `read_watch` | `check-everything watch 24h`, later `watch report` |
+| What does this app send? | `test_app` | `check-everything test "<app>"`, add `--off` for after the switch |
+| Show me live | ask the user to run it | `check-everything` in their own terminal |
 | How do I stop it? | `how_to_stop` | `check-everything off` |
 | Did the story in the news affect me? | `am_i_affected` | `check-everything affected` |
 | What does this terminal program send? | ask the user to run it, then `read_recording` | `check-everything record -- <command>` |
 
 A check takes about a minute. Start a watch only when the user asks for one.
+
+A test opens a window on the user's screen for 45 seconds, so run it only when the user asks. Report the number of events, how many carry a device ID field, and the servers. Say that it was a clean copy without an account, and that the number changes between runs. If `outsideProxy` is above 0, say that some connections were not seen.
 
 ## How to answer
 
@@ -29,7 +33,6 @@ A check takes about a minute. Start a watch only when the user asks for one.
    - **named**: only the name is in the program's files. This proves nothing. Leave it out unless the user asks for details.
 4. Give the ordinary reason when there is one. A video call app needs the camera.
 5. End with what was not checked. The result lists it.
-
 6. Offer the next step: how to stop it, or a search about one program.
 
 ## Search the internet about a program

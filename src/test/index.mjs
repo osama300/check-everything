@@ -77,7 +77,7 @@ async function stop(child) {
   if (process.platform === 'win32') { run('taskkill', ['/T', '/F', '/PID', String(child.pid)]); return; }
   try { child.kill('SIGTERM'); } catch { /* it has already ended */ }
   for (let i = 0; i < 25 && isRunning(child); i++) await sleep(200);
-  signal('SIGKILL');
+  if (isRunning(child)) signal('SIGKILL');
 }
 /** Servers that the copy reached without the proxy. Those are missing from the count, so the result has to say so. */
 function outside(child, how) {
@@ -92,7 +92,7 @@ function outside(child, how) {
 function removeOld() {
   for (const e of list(os.tmpdir())) {
     const dir = path.join(os.tmpdir(), e.name);
-    if (/^check-everything-/.test(e.name)) try { if (Date.now() - fs.statSync(dir).mtimeMs > 864e5) fs.rmSync(dir, { recursive: true, force: true }); } catch { /* it is in use */ }
+    if (/^check-everything-app-/.test(e.name)) try { if (Date.now() - fs.statSync(dir).mtimeMs > 864e5) fs.rmSync(dir, { recursive: true, force: true }); } catch { /* it is in use */ }
   }
 }
 

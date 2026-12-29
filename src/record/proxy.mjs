@@ -16,12 +16,15 @@ const parseTarget = (text, port) => { const m = /^(?:\[([^\]]+)\]|([^:]+))(?::(\
 export function createFrameReader(onMessage) {
   let waiting = Buffer.alloc(0);
   let parts = [];
+  let tooLarge = false;
   return chunk => {
+    if (tooLarge) return;
     waiting = Buffer.concat([waiting, chunk]);
     while (waiting.length >= 2) {
       let size = waiting[1] & 127;
       let at = 2;
       if (size === 126) { if (waiting.length < 4) return; size = waiting.readUInt16BE(2); at = 4; } else if (size === 127) { if (waiting.length < 10) return; size = Number(waiting.readBigUInt64BE(2)); at = 10; }
+      if (size > KEEP) { tooLarge = true; waiting = Buffer.alloc(0); return; } // the connection goes on, but it is no longer read
       const mask = waiting[1] & 128 ? waiting.subarray(at, at + 4) : null;
       if (mask) at += 4;
       if (waiting.length < at + size) return;
@@ -56,8 +59,13 @@ export async function startProxy({ inspector, onRow, offline = false, upstream =
   function targetOf(request) {
     const known = request.socket.target;
     if (known) { known.used = true; return { ...known, path: request.url }; }
-    try { const url = new URL(request.url); return { host: url.hostname, port: Number(url.port) || 80, path: url.pathname + url.search, secure: false }; } catch { return null; }
+    try { const url = new URL(request.url); return { host: url.hostname.replace(/^\[|\]$/g, ''), port: Number(url.port) || 80, path: url.pathname + url.search, secure: false }; } catch { return null; }
   }
+  /** A request that cannot be read is still counted. It must never end the recording. */
+  const inspect = (kind, message) => {
+    try { return inspector[kind](message); } catch { return { at: Date.now(), host: message.host, method: message.method || 'WEBSOCKET', path: '', query: [], bytes: message.raw.length, fields: [], readable: false, events: 0, eventsWithDevice: 0, names: {}, found: [] }; }
+  };
+  const tryForward = (...parts) => { try { return forward(...parts); } catch { return null; } };
   const cleanHeaders = headers => Object.fromEntries(Object.entries(headers).filter(([k]) => !HOP.test(k)));
 
   function onRequest(request, response) {
@@ -65,10 +73,11 @@ export async function startProxy({ inspector, onRow, offline = false, upstream =
     if (!target) { response.writeHead(400).end(); return; }
     const chunks = [];
     let size = 0;
-    const ahead = offline ? null : forward(target, request, cleanHeaders(request.headers));
+    const ahead = offline ? null : tryForward(target, request, cleanHeaders(request.headers));
+    if (!offline && !ahead) { response.writeHead(400).end(); return; }
     request.on('data', chunk => { if (size < KEEP) chunks.push(chunk); size += chunk.length; });
     request.on('end', () => {
-      onRow({ ...inspector.request({ host: target.host, method: request.method, url: target.path, headers: request.headers, raw: Buffer.concat(chunks) }), bytes: size });
+      onRow({ ...inspect('request', { host: target.host, method: request.method, url: target.path, headers: request.headers, raw: Buffer.concat(chunks) }), bytes: size });
       // 404 for reading lets most programs carry on. 503 says that a service is not available.
       if (offline) response.writeHead(request.method === 'GET' ? 404 : 503, { 'content-type': 'application/json' }).end('{"error":"offline recording"}');
     });
@@ -84,17 +93,18 @@ export async function startProxy({ inspector, onRow, offline = false, upstream =
     const target = targetOf(request);
     socket.on('error', quiet);
     if (!target) { socket.destroy(); return; }
-    onRow(inspector.request({ host: target.host, method: request.method, url: target.path, headers: request.headers, raw: Buffer.alloc(0) }));
+    onRow(inspect('request', { host: target.host, method: request.method, url: target.path, headers: request.headers, raw: Buffer.alloc(0) }));
     if (offline) { socket.end('HTTP/1.1 503 Service Unavailable\r\ncontent-length: 0\r\n\r\n'); return; }
     // Without extensions the messages are not compressed, so they can be read.
     const { 'sec-websocket-extensions': _, ...headers } = request.headers;
-    const ahead = forward(target, request, headers);
+    const ahead = tryForward(target, request, headers);
+    if (!ahead) { socket.destroy(); return; }
     const answerHead = answer => `HTTP/1.1 ${answer.statusCode} ${answer.statusMessage}\r\n${answer.rawHeaders.map((x, i) => (i % 2 ? `${x}\r\n` : `${x}: `)).join('')}\r\n`;
     ahead.on('upgrade', (answer, far, farHead) => {
       far.on('error', quiet);
       socket.write(answerHead(answer));
       if (farHead.length) socket.write(farHead);
-      const read = createFrameReader(raw => onRow(inspector.message({ host: target.host, raw })));
+      const read = createFrameReader(raw => onRow(inspect('message', { host: target.host, raw })));
       const pass = chunk => { read(chunk); far.write(chunk); };
       if (head.length) pass(head);
       socket.on('data', pass);

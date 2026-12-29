@@ -87,3 +87,17 @@ test('only this computer can connect to the proxy', async () => {
   if (outside) assert.equal(await new Promise(r => { const s = net.connect({ port: proxy.port, host: outside, timeout: 2000 }, () => { s.destroy(); r('open'); }).on('error', () => r('closed')).on('timeout', () => { s.destroy(); r('closed'); }); }), 'closed');
   await proxy.close();
 });
+test('strange requests do not end the recording', async () => {
+  const rows = [];
+  const proxy = await startProxy({ inspector: createInspector(), onRow: r => rows.push(r) });
+  const say = text => new Promise(r => { const s = net.connect(proxy.port, '127.0.0.1', () => s.write(text)); let got = ''; s.on('data', d => { got += d.toString('latin1'); }).on('close', () => r(got)).on('error', () => r(got)); setTimeout(() => s.destroy(), 150); });
+  await Promise.all(['CONNECT :: HTTP/1.1\r\n\r\n', 'CONNECT [::ffff:1.2.3.4]:443 HTTP/1.1\r\n\r\n\x16\x03\x01', 'GET http://[::1]:1/ HTTP/1.1\r\nhost: x\r\n\r\n', 'GET / HTTP/1.1\r\nhost: x\r\n\r\n', 'GET http://a.test/\xe9 HTTP/1.1\r\nhost: x\r\n\r\n', 'CONNECT a.test:443 HTTP/1.1\r\n\r\nnot tls', '\x00\x01'].map(t => say(Buffer.from(t, 'latin1'))));
+  assert.match(await say('GET / HTTP/1.1\r\nhost: x\r\n\r\n'), /400/);
+  await proxy.close();
+  const deep = '['.repeat(20_000) + ']'.repeat(20_000);
+  assert.equal(createInspector().request({ host: 'a', method: 'POST', url: '/', headers: {}, raw: Buffer.from(`[{"name":"a","time":1}]`) }).events, 1);
+  const again = await startProxy({ inspector: createInspector(), offline: true, onRow: r => rows.push(r) });
+  const code = await new Promise((r, j) => http.request({ host: '127.0.0.1', port: again.port, method: 'POST', path: 'http://a.test/deep', agent: false }, a => { a.resume(); r(a.statusCode); }).on('error', j).end(`[{"name":"a","time":1,"x":${deep}}]`));
+  assert.equal(code, 503);
+  await again.close();
+});

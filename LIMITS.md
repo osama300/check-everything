@@ -1,13 +1,23 @@
 # What this tool cannot tell you
 
 **In general**
-- "Can" means able to. It comes from names in the program's files and from permissions. It is not evidence of collection.
+- "Can" means able to. It comes from permissions and from code that reads the data. It is not evidence of collection. A name alone is not counted.
 - "Not found" does not mean safe. Code can be encrypted, downloaded later, or run on a server.
 - A name can come from a library that the program ships and never uses.
 - Browser engines inside apps are skipped, because they contain nearly every name.
 - Compressed files are counted, not opened.
 - Reading files or the clipboard usually leaves no record, so such use is missing.
 - Traffic is encrypted. A watch shows how much was sent and to how many servers, never what.
+
+**A test of an app**
+- It covers 45 seconds of a clean copy without an account. The app you use every day has extensions, an account and your work, and sends other things too.
+- The number changes from one run to the next. Repeat a test before you publish a number.
+- An event is a record with a name and a time. Data in another form, such as protobuf, is counted as a request and not as events.
+- Only what goes through the test is counted. Parts of an app that use the system's own network functions can go around it. Connections of that kind are counted and shown, on Windows only for the main program.
+- Zero events does not mean zero traffic. Updates and other services go on, and the page lists them.
+- A field named like an ID is reported by its name. The tool does not know what the company does with it.
+- Some apps, Claude Desktop among them, refuse to start while they are watched.
+- A clean copy still runs on your computer. Things that an app does outside its own folders, such as an update, can happen as when you open it yourself.
 
 **A watch**
 - It looks every few seconds. A connection that opens and closes between two looks can be missed, so amounts are a lower bound.
@@ -31,4 +41,4 @@
 - A program that refuses the certificate is listed under "Could not see inside".
 
 **Tested so far**
-- macOS: used for real. Windows and Linux: only the reading of their output is tested, with samples. Neither has been run on a real computer yet.
+- macOS: used for real, and app tests with Visual Studio Code, Antigravity, Antigravity IDE and HyperFrames. Windows and Linux: only the reading of their output is tested, with samples. Neither has been run on a real computer yet.

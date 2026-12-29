@@ -1,6 +1,8 @@
 // The live page. It asks the local server once a second and changes only what is different, so buttons keep their place and focus.
 lang = document.documentElement.lang;
-const secret = location.hash.slice(1);
+// Kept for this tab only, and taken out of the address so that it does not stay in the history.
+if (location.hash) { sessionStorage.setItem('secret', location.hash.slice(1)); history.replaceState(null, '', '/'); }
+const secret = sessionStorage.getItem('secret') || '';
 const SECONDS = 45;
 let S = null;
 let query = '';

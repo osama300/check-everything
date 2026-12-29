@@ -1,9 +1,10 @@
 #!/usr/bin/env node
+import fs from 'node:fs';
 import { spawn } from 'node:child_process';
 import readline from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
-import { tidy } from './lib/system.mjs';
+import { dataDir, tidy } from './lib/system.mjs';
 import { WORDS } from './report/words.mjs';
 
 const HELP = `Check Everything: see what your apps and AI agents collect about you.
@@ -59,10 +60,14 @@ const commands = {
       // A process of its own, so that the page keeps working while the report is made.
       spawn(process.execPath, [fileURLToPath(import.meta.url), 'report', '--lang', lang, '--open'], { stdio: 'ignore', windowsHide: true }).on('error', reject).on('close', code => (code ? reject(new Error('The report failed.')) : resolve()));
     });
-    page = await serveLive({ lang, openReport, onClosed: () => process.exit(0) });
+    page = await serveLive({ lang, openReport, onClosed: () => { fs.rmSync(dataDir('open-live-page.html'), { force: true }); process.exit(0); } });
     for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, () => page.close());
     say('', `${words.liveReady} ${page.url}`, words.liveStop, '');
-    open(page.url);
+    // Other users of this computer can see the arguments of a program, so the address with its secret goes through a private file.
+    const door = dataDir('open-live-page.html');
+    fs.mkdirSync(dataDir(), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(door, `<!DOCTYPE html><meta charset="utf-8"><title>Check Everything</title><script>location.replace(${JSON.stringify(page.url)})</script>`, { mode: 0o600 });
+    open(door);
   },
 
   async test(...name) {
@@ -167,7 +172,7 @@ const commands = {
 try {
   // Without a terminal, for example inside an agent, the plain report is more useful than a page.
   const [name = process.stdout.isTTY && !options.json ? 'live' : 'report', ...rest] = positionals;
-  if (options.version) say(JSON.parse((await import('node:fs')).readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
+  if (options.version) say(JSON.parse(fs.readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version);
   else if (options.help || !Object.hasOwn(commands, name)) { say(HELP); if (!options.help) process.exitCode = 1; } else await commands[name](...rest);
 } catch (error) {
   console.error(error.message);

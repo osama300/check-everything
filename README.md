@@ -1,6 +1,6 @@
 # Check Everything
 
-**See what your apps and AI agents collect about you.**
+**See what your apps send about you. Then turn it off, and check that it worked.**
 
 [العربية](README.ar.md)
 
@@ -8,26 +8,45 @@
 npx check-everything
 ```
 
-One command, about a minute, one page. It works for every app on your computer, not only AI apps, on macOS, Windows and Linux. Nothing is uploaded, no account, no administrator rights.
+One command opens a page on your own computer. It lists every program you have and shows live which ones are sending. For macOS, Windows and Linux. Nothing is uploaded, no account, no administrator rights.
 
-## What you get
+## Test an app
 
-A row for each kind of your data: camera, microphone, screen, keyboard, location, contacts, calendar, photos, files, passwords and keys, device identity, and your chats with agents. In each row, a mark for each program, at one of three levels:
+Press **Test**. A clean copy of the app opens, with no account and an empty home folder. You touch nothing, and watch what it sends. Then turn off its official switch and test again.
+
+One example, measured on macOS on 29 December 2026 with Visual Studio Code 1.148.0, 45 seconds each:
+
+| | Round 1 | Round 2 | Round 3 |
+|---|---|---|---|
+| As installed | 803 events | 1,329 events | 1,331 events |
+| With `telemetry.telemetryLevel` set to `off` | 0 | 0 | 0 |
+
+Every event had a field for a device or installation ID. Do not take our word for it:
+
+```
+npx check-everything test "Visual Studio Code" --times 3
+npx check-everything test "Visual Studio Code" --times 3 --off
+```
+
+Apps built on the Chromium engine can be tested, which includes most editors, chat apps and AI apps. Some refuse to start while they are watched, and the page then says so. For all other programs you see how much they send, not what. The tool can turn the switch off by itself in Visual Studio Code only. For other apps it shows the official steps.
+
+## The report
+
+```
+npx check-everything report
+```
+
+It takes about a minute, and starts with a picture you can share. Below it is a row for each kind of your data: camera, microphone, screen, keyboard, location, contacts, calendar, photos, files, passwords and keys, device identity, and your chats with agents. In each row, a mark for each program, at one of three levels:
 
 | Level | Meaning | Where it comes from |
 |---|---|---|
 | **Can** | The program is able to reach this data | Its files, the permissions it asks for, and the permissions you gave it |
 | **Used** | Your computer has a record of the program using it | The system's own record, the agent's own transcripts, or a watch |
-| **Sent** | The data was in what the program sent out | A recording of a terminal program |
+| **Sent** | The data was in what the program sent out | A recording of a terminal program with `record` |
 
 "Can" is never shown as proof that something was collected. When only the name of the data is in the files, it is shown in the details and not counted.
 
-## Four questions
-
-**What can they collect?**
-```
-npx check-everything
-```
+## More questions
 
 **What do they do all day?** Runs in the background for 24 hours, then tells you which programs were active, how much each one sent, how much of that while you were away, and which used the camera, microphone or location.
 ```
@@ -45,7 +64,7 @@ npx check-everything off
 npx check-everything affected
 ```
 
-To go deeper into one terminal program, record it. This needs [mitmproxy](https://mitmproxy.org). It looks for your own serial number, machine ID, user name, email and folder paths in the program's traffic, as plain text or as a hash.
+To go deeper into one terminal program, record it. It looks for your own serial number, machine ID, user name, email and folder paths in the program's traffic, as plain text or as a hash.
 ```
 npx check-everything record -- codex
 ```
@@ -60,7 +79,7 @@ It finds the agents on your computer, shows what it would change, asks, keeps a 
 
 Claude Code, Claude Desktop, Codex, Antigravity, Gemini CLI, Cursor, Windsurf, GitHub Copilot, VS Code, OpenCode and Grok Build. Any other agent that supports MCP can start `npx -y check-everything mcp`.
 
-Then ask: *"Which apps used my microphone today?"* or *"What can ChatGPT reach on my computer?"*
+Then ask: *"Which apps used my microphone today?"*, *"Test what VS Code sends"* or *"What do people report about this app?"*
 
 What your agent reads reaches the company behind its model. To keep the result to yourself, run the command in a terminal instead.
 
@@ -77,7 +96,7 @@ What your agent reads reaches the company behind its model. To keep the result t
 
 ## Why trust it
 
-You should not have to. The code is short, has no dependencies, and has no network code outside `record`, where the only connection is to the program's own servers. Read `src/`, or have your agent read it, before you run it. The page it makes cannot load anything from the internet.
+You should not have to. The code is short, has no dependencies, and connects to nothing by itself. Only `test` and `record` pass on the requests of the program you chose, to the servers it chose. The live page can be opened from your computer only. Read `src/`, or have your agent read it, before you run it. The pages it makes cannot load anything from the internet.
 
 This tool was built with the help of Claude, which is made by Anthropic, one of the companies whose apps it checks. All companies go through the same rules in [`rules/data.json`](rules/data.json).
 

@@ -46,6 +46,16 @@ export function changeConfig(client, text, server) {
   return JSON.stringify(config, null, indent) + (text.endsWith('\n') || !text ? '\n' : '');
 }
 
+/** Never treats a file that could not be read as an empty one, because its content would then be lost. */
+export function readSettings(file, limit = 2 ** 26) {
+  if (!exists(file)) return '';
+  const size = fs.statSync(file).size;
+  if (size > limit) throw new Error('the file is too large');
+  const text = fs.readFileSync(file, 'utf8');
+  if (Buffer.byteLength(text) !== size) throw new Error('the file is not plain text');
+  return text;
+}
+
 export function plan({ remove = false, only = null } = {}) {
   const server = remove ? null : serverCommand();
   const steps = [];
@@ -56,7 +66,7 @@ export function plan({ remove = false, only = null } = {}) {
   for (const client of CLIENTS.filter(c => isInstalled(c) && (!only || only.includes(c.id)))) {
     const step = { kind: 'server', client: client.name, file: client.file };
     try {
-      const text = changeConfig(client, readText(client.file), server);
+      const text = changeConfig(client, readSettings(client.file), server);
       if (text !== null) steps.push({ ...step, text });
       else if (!remove) steps.push({ ...step, already: true });
     } catch (error) { steps.push({ ...step, problem: error.message }); }

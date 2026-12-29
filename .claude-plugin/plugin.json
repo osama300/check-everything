@@ -1,6 +1,6 @@
 {
   "name": "check-everything",
   "version": "0.1.0",
-  "description": "See what your apps and AI agents collect about you.",
+  "description": "See what your apps send about you, turn it off, and check that it worked.",
   "license": "MIT"
 }
